@@ -13,7 +13,7 @@
   Fortunately there are lots of educational materials to get you
   started./
 
-** neko.application
+** [[http://alexander-yakushev.github.com/neko/#neko.application][neko.application]]
 
    Contains the tools to create and manipulate Application instances.
 
@@ -66,7 +66,7 @@
     is that =context= is already type-hinted so you don't need to do
     it yourself.
 
-** neko.activity
+** [[http://alexander-yakushev.github.com/neko/#neko.activity][neko.activity]]
 
    This namespace stores facilities related to the Activity class.
 
@@ -163,17 +163,17 @@
     enabled. This function should be called before
     =set-content-view!=.
 
-** neko.compilation
+** [[http://alexander-yakushev.github.com/neko/#neko.compilation][neko.compilation]]
 
    Functions in this namespace are responsible for instantiating the
    dynamic compilation. Rather then working with this namespace
    directly consider using =defapplication= macro instead.
 
-** neko.context
+** [[http://alexander-yakushev.github.com/neko/#neko.context][neko.context]]
 
    TODO: this namespace will be changing a lot.
 
-** neko.data
+** [[http://alexander-yakushev.github.com/neko/#neko.data][neko.data]]
 
    Provides functions to save and restore the application data
    (Bundle, SharedPreferences) and transfer data across applications
@@ -228,7 +228,7 @@
 
     : (get-arbitrary (like-map prefs) :shark-weights)
 
-** neko.debug
+** [[http://alexander-yakushev.github.com/neko/#neko.debug][neko.debug]]
 
    Contains useful tools to be used while developing the application.
 
@@ -244,7 +244,9 @@
 
     : (safe-for-ui (/ 1 0))
 
-    Function version is available by the name =safe-for-ui*=.
+    /Warning: do not directly use the functional version available by
+    the name =safe-for-ui*= because it will always be compiled
+    regardless of the build type./
 
 *** Examining UI exceptions
 
@@ -253,15 +255,15 @@
     You can get the Throwable object to examine it in more detail by
     calling =ui-e= function.
 
-** neko.dialog.alert
+** [[http://alexander-yakushev.github.com/neko/#neko.dialog.alert][neko.dialog.alert]]
 
    TODO: this namespace will be changed.
 
-** neko.find-view
+** [[http://alexander-yakushev.github.com/neko/#neko.find-view][neko.find-view]]
 
    TODO: not quite integrated yet.
 
-** neko.init
+** [[http://alexander-yakushev.github.com/neko/#neko.init][neko.init]]
 
    Contains functions for neko initialization and setting runtime
    flags. Functions in this namespace are responsible for neko
@@ -274,7 +276,7 @@
 
    TODO: not quite integrated yet.
 
-** neko.log
+** [[http://alexander-yakushev.github.com/neko/#neko.log][neko.log]]
 
    Contains logging utilities. You can use the following functions
    directly from this namespace:
@@ -301,7 +303,7 @@
     :
     : (log-i "Everything is OK")
 
-** neko.notify
+** [[http://alexander-yakushev.github.com/neko/#neko.notify][neko.notify]]
 
    Provides convenient wrappers for Toast and Notification APIs.
 
@@ -352,11 +354,11 @@
     :
     : (cancel :new-mail)
 
-** neko.threading
+** [[http://alexander-yakushev.github.com/neko/#neko.threading][neko.threading]]
 
    TODO: this namespace will be changed.
 
-** neko.ui
+** [[http://alexander-yakushev.github.com/neko/#neko.ui][neko.ui]]
 
    Tools for defining and manipulating Android UI elements.
 
@@ -436,7 +438,7 @@ v
      : ...
      : (defui [:button {:def ok-button ....
 
-** neko.ui.mapping
+** [[http://alexander-yakushev.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
 
    This namespaces stores the keywords-to-elements mapping and
    provides utilities to define your own elements.
@@ -472,7 +474,7 @@ v
     :   :attributes {:layout-width :fill
     :                :layout-height :wrap})
 
-** neko.ui.listview
+** [[http://alexander-yakushev.github.com/neko/#neko.ui.listview][neko.ui.listview]]
 
    This namespace contains helper functions to manipulate ListViews.
    Currently it has only two functions: =get-checked= and
