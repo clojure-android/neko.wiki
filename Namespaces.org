@@ -1,0 +1,491 @@
+
+* Namespaces
+
+  This page contains a detailed description of neko namespaces
+  describing most of the possible usages for each of them. To inspect
+  all functions and their documentation see the Marginalia docs.
+
+  /NOTE: This document assumes the reader to be already proficient
+  with the Android platform. Neko doesn't try to completely hide the
+  Java side of the Android, neither it tries to replace the key
+  Android concepts. So even if you want to develop for Android in
+  Clojure, you still need to study how it is developed in Java.
+  Fortunately there are lots of educational materials to get you
+  started./
+
+** neko.application
+
+   Contains the tools to create and manipulate Application instances.
+
+*** Defining the application
+
+    You can use =defapplication= macro to provide your app with an
+    Application subclass. The most useful part of it is that allows to
+    run arbitrary start-up code in the =onCreate= method. By default
+    =defappplication= initializes neko dynamic compilation
+    facilities and nREPL server in this method. To use this macro
+    place the following code anywhere in your project:
+
+    : (defapplication your.package.name.Application)
+
+    The actual class name (*Application* in this example, it is the
+    default one) is defined in /AndroidManifest.xml/.
+
+    You can also run arbitrary code in the =onCreate= alongside neko
+    initialization. Here's the example:
+
+    : (defapplication your.package.name.Application
+    :   :on-create (fn [this]
+    :                ...))
+
+    This code will be run only once when your application starts.
+
+    If you want to provide your custom =onCreate= inhibiting the
+    default neko initialization (in 99.9% cases you won't), you can
+    do it the following way:
+
+    : (defappliction your.package.name.Application
+    :   :on-create :later)
+    :
+    : (defn Application-onCreate [this]
+    :   ...)
+
+    Please be careful about using this and don't forget to manually
+    initialize =context= var (see below) or otherwise many neko
+    functions won't work correctly.
+
+*** Storing /context/ instance
+
+    Inside the =onCreate= the Application context object is caught and
+    bound to the =context= var. This allows many neko functions to
+    implicitly use it as a singleton rather then require it being
+    passed everywhere.
+
+    You can use this var in your code too instead of getting the
+    application context out of the activity context. Another advantage
+    is that =context= is already type-hinted so you don't need to do
+    it yourself.
+
+** neko.activity
+
+   This namespace stores facilities related to the Activity class.
+
+*** Defining an activity
+
+    Since defining a new activity requires to inherit the Activity
+    class, =defactivity= macro simplifies this work. As well as
+    =defapplication= this macro takes optional arguments to specify
+    different activity events. For example:
+
+    : (defactivity your.package.name.MainActivity
+    :   :on-create (fn [this savedInstanceState]
+    :                ...))
+
+    Other event handlers that you can define in the macro:
+    - on-start
+    - on-restart
+    - on-resume
+    - on-pause
+    - on-stop
+    - on-destroy
+
+    If =:on-create= option is used, it also binds the Activity object
+    to the var which is the activity class name with the first letter
+    lowercased (so for *MainActivity* the var will be *mainActivity*).
+    You can provide a custom name for it using =:def= option:
+
+    : (defactivity your.package.name.MainActivity
+    :   :def a
+    :   :on-create ...)
+
+    In this example inside =onCreate= method the Activity object will
+    be bound to =a=. Note that this will happen only if you provided
+    the handler for =:on-create=.
+
+    You can also specify event handlers for your activity like for any
+    gen-classed class. =defactivity= macro sets the default prefix to
+    be *ActivityName-*.
+
+    : (defactivity your.package.name.FooActivity
+    :   ...)
+    :
+    : (defn FooActivity-onResume [this]
+    :   ...)
+
+*** Establishing dynamic scope bindings
+
+    Some neko functions (like =defui=) expect =*activity*= and
+    =*context*= dynamic vars to be bound. Some others provide both
+    options - either to specify the activity explicitly or take it out
+    of the dynamic scope. =with-activity= macro takes the Activity
+    object and establishes the dynamic bindings for the underlying
+    code.
+
+    : (with-activity a
+    :   (find-view :ok-button))
+
+*** Operating on UI thread
+
+    Any code that touches the user interface has to be run on the
+    application UI thread. Neko provides a macro called =on-ui= that
+    takes an activity object and the arbitrary code to run it on the
+    UI thread of this activity.
+
+    : (on-ui a
+    :   (.setText ok-button "OK"))
+
+    =on-ui= automatically establishes =*activity*= and =*context*=
+    bindings for the code being run. If these vars were bound outside
+    the macro call, then these exact bindings would be established
+    inside the UI thread, otherwise they would be bound to the
+    activity argument.
+
+    Code inside =on-ui= is automatically wrapped in try..catch block
+    so if the exception happened on UI thread it won't crash the
+    application.
+
+    You can also use =on-ui*= function which takes an activity and a
+    zero-argument function as arguments.
+
+*** Other useful functions
+
+    =set-content-view!= operates on either provided or currently bound
+    to =*activity*= Activity instance and sets its content view. The
+    view argument could be either an actual View instance or a layout
+    ID.
+
+    =request-window-features!= requests the given features for the
+    activity. The features should be keywords such as :no-title
+    or :indeterminate-progress corresponding FEATURE_NO_TITLE and
+    FEATURE_INDETERMINATE_PROGRESS, respectively. Returns a sequence
+    of boolean values corresponding to each feature, where a true
+    value indicates the requested feature is supported and now
+    enabled. This function should be called before
+    =set-content-view!=.
+
+** neko.compilation
+
+   Functions in this namespace are responsible for instantiating the
+   dynamic compilation. Rather then working with this namespace
+   directly consider using =defapplication= macro instead.
+
+** neko.context
+
+   TODO: this namespace will be changing a lot.
+
+** neko.data
+
+   Provides functions to save and restore the application data
+   (Bundle, SharedPreferences) and transfer data across applications
+   (Intent).
+
+*** Extracting data from classes like from maps
+
+    =like-map= function when called instance of the above-mentioned
+    classes returns a thin wrapper around it that allows treating the
+    object like a map (in destructuring, for example).
+
+    : (defactivity ...
+    :   :on-create (fn [this bundle])
+    :                (let [{:keys [sharks-count lazers?]} (like-map bundle)] ...))
+
+    Note that you can use either strings or keywords to extract
+    values. So =(get (like-map bundle) :foo)= is equal to =(get
+    (like-map bundle) "foo")=.
+
+    /Warning: an instance wrapped with =like-map= cannot be used as an
+    original one. So for example, if you need to pass =bundle= to
+    another activity, you have to use the original instance and not
+    the wrapped one./
+
+*** Working with SharedPreferences
+
+    First of all, =get-shared-preferences= function returns a
+    SharedPreferences object for the given name and access mode.
+    Available modes: =:private=, =:world-readable= and
+    =:world-writeable=.
+
+    : (def prefs (get-shared-preferences "my_preferences" :private))
+
+    Then you can extract primitive values from the retrieved object by
+    wrapping it with =like-map=.
+
+    To store a value inside the SharedPreferences object =assoc!=
+    function is used. It takes a SharedPreferences.Editor object, a
+    key and a value. The key could be either a string or a keyword.
+
+    The number of types SharedPreferences support is very limiting.
+    But since it includes String you can serialize and save any Clojure
+    structure in it (as long as this structure can be parsed by the
+    reader). Here's the example of storing an integer value and a vector:
+
+    : (-> (.edit prefs)
+    :     (assoc! :sharks-count 5)
+    :     (assoc-arbitrary! :shark-weights [300 350 330 320 250])
+    :     .commit)
+    
+    To get a complex value out use =get-arbitrary= function:
+
+    : (get-arbitrary (like-map prefs) :shark-weights)
+
+** neko.debug
+
+   Contains useful tools to be used while developing the application.
+
+*** Safely handling UI exceptions
+
+    By default the application crashes if the code that was running on
+    the UI thread throws an unhandled exception. This greatly disturbs
+    productivity as you have to rerun your application and re-evaluate
+    all new forms. Wrapping the code with =safe-for-ui= macro ensures
+    that the missed exception won't be so disastrous.
+
+    =do-ui= uses this macro to wrap its code by default.
+
+    : (safe-for-ui (/ 1 0))
+
+    Function version is available by the name =safe-for-ui*=.
+
+*** Examining UI exceptions
+
+    When the exception or error happens in the code wrapped with
+    =safe-for-ui=, you will see a Toast notifying about what happened.
+    You can get the Throwable object to examine it in more detail by
+    calling =ui-e= function.
+
+** neko.dialog.alert
+
+   TODO: this namespace will be changed.
+
+** neko.find-view
+
+   TODO: not quite integrated yet.
+
+** neko.init
+
+   Contains functions for neko initialization and setting runtime
+   flags. Functions in this namespace are responsible for neko
+   initialization and starting the nREPL server, and depend on the
+   build type of the project (debug or release). Rather then working
+   with this namespace directly consider using =defapplication= macro
+   instead.
+
+** neko.listeners
+
+   TODO: not quite integrated yet.
+
+** neko.log
+
+   Contains logging utilities. You can use the following functions
+   directly from this namespace:
+
+   - log-debug
+   - log-error
+   - log-info
+   - log-verbose
+   - log-warn
+
+   Each logging function takes a tag, a message and optionally a
+   Throwable instance as arguments.
+
+*** Interning logging functions inside your namespace
+
+    You can also use =deflog= macro to establish five logging
+    functions (=log-d=, =log-e=, =log-i=, =log-v= and =log-w=) in the
+    current namespace with the given tag. For example:
+
+    : (ns foo
+    :   (:require neko.log))
+    :
+    : (neko.log/deflog "foo")
+    :
+    : (log-i "Everything is OK")
+
+** neko.notify
+
+   Provides convenient wrappers for Toast and Notification APIs.
+
+*** Toasts
+
+    To show user a Toast do the following:
+
+    : (toast "My message" :long)
+
+    First argument is a message, second is the toast duration (could
+    be either =:long= or =:short=).
+
+    Note that unlike in Java API =toast= function creates a toast and
+    immediately shows it. If for some reason you need to create a
+    reusable Toast, feel free to use Toast constructor and then call
+    =.show= on it.
+
+*** Notifications
+
+    To create a Notification object use =notification= function. You
+    have to provide the following arguments to it:
+
+    - icon (optional if the default icon is set)
+    - ticker-text
+    - content-title
+    - content-text
+    - action
+    - when (*now* by default)
+
+    Action should be in the form of vector where the first element is
+    a PendingIntent type (=:activity=, =:broadcast=, =:service=) and
+    the second one is an action to create Intent from.
+
+    You can set the default notification icon by calling
+    =set-default-notification-icon!= that takes one argument - either
+    an actual image resource or a Android resource ID.
+
+    To show the created notification call =fire= on it. Two-argument
+    version takes an ID (either integer or keyword) as the first
+    argument that allows to =cancel= the notification in future.
+
+    : (fire :new-mail
+    :       (notification :icon R$drawable/ic_launcher
+    :                     :ticker-text "You've got mail"
+    :                     :content-title "One new message"
+    :                     :content-text "FROM: foo@bar.com"
+    :                     :action [:activity "my.package.VIEW_MAIL"]))
+    :
+    : (cancel :new-mail)
+
+** neko.threading
+
+   TODO: this namespace will be changed.
+
+** neko.ui
+
+   Tools for defining and manipulating Android UI elements.
+
+   The most important thing here is =defui= macro. It allows to
+   declaratively define the UI of your application. This macro is
+   intended as a replacement for XML-defined user interface. =defui=
+   returns a View and its return value should be set as a content view
+   for the acitivity, usually in the activity's =onCreate= method.
+   =defui= expects =*context*= var to be bound, so it should be used
+   inside either =with-activity= or =do-ui= body.
+v
+*** Building a UI tree
+
+    =defui= takes a UI tree as an argument. The tree is a vector that
+    contains of these elements:
+
+    - element keyword
+    - attribute map
+    - & other elements
+
+    : (defui [:linear-layout {:layout-height :fill}
+    :          [:button {:text "A button"
+    :                    :enabled true}]])
+
+    The element keyword represents the element you want to create. Thus
+    =:button= stands for android.widget.Button, =:linear-layout= - for
+    android.widget.LinearLayout and so on. All elements are defined in
+    the *neko.ui.mapping* namespace and new elements can be added.
+
+*** Attributes
+
+    The attribute map consists of key-value pairs where keys are
+    Clojure keywords. By default attributes are processed in such
+    fashion that these pairs are trasformed into setter calls. So for
+    instance, =:editable false= is transformed into =(.setEditable
+    EditText765 false)=. For non-standard attributes the so called
+    *traits* can be defined. Trait is a function that takes an
+    attribute map and generates code for the attribute(s) it
+    represents. All traits of the element process the attribute map
+    before the default handler kicks in. Every element has its own
+    traits list. In the following example a special *on-click* trait
+    will take the specified =do-something= function, wrap it in
+    OnClickListener and then generate call to =.setOnClickListener=.
+
+    : (defui [:button {:on-click do-something}])
+
+    Attribute values are also treated specially. If value is a Clojure
+    keyword, then it is looked up in the element's value map. This map
+    contains a mapping of element-specific keywords to real values. If
+    the keyword is not present there, it is transformed into a static
+    field following a rule: all letters are uppercased, and dashes are
+    replaced with with underscores. For example, the value
+    =:choice-mode-multiple= defined for the =:list-view= element will
+    be transformed into =ListView/CHOICE_MODE_MULTIPLE=.
+
+*** Important traits
+
+**** :def
+
+     This trait allows you to bind the element to a var after it is
+     created.
+
+     : (defui [:button {:def ok-button
+     :                  ...}])
+
+     In this example the Button object that is created with defui will
+     be bound to =ok-button= var.
+
+     Note though that before the =defui= is executed, =ok-button= is
+     known only as an unbound var. That means that any code calls
+     methods on it will use reflection. To avoid this =declare= all
+     vars with necessary type hints at the beginning of the namespace.
+
+     : (declare ^android.widget.Button ok-button)
+     :
+     : (defn get-text [] (.getText ok-button))  ;; No reflection!
+     : ...
+     : (defui [:button {:def ok-button ....
+
+** neko.ui.mapping
+
+   This namespaces stores the keywords-to-elements mapping and
+   provides utilities to define your own elements.
+
+*** Define a new element
+
+    You can create new element using =defelement= macro. The first
+    argument it takes is the keyword name of the element. Other
+    (optional) arguments:
+
+    - classname - which class the element represents (if any)
+    - traits - the list of traits for this element
+    - attributes - a map of default attributes for this element
+    - values - a map of specific attribute values
+    - inherits - see below.
+
+    : (defelement :text-view
+    :   :classname android.widget.TextView
+    :   :traits [:def :layout-params]
+    :   :attributes {:text :default-text}
+    :   :values {:default-text "I am a textview"})
+
+*** Define an element based on an existing one
+
+    You also can define an element that inherits a base one. It is
+    achieved by providing =:inherits= option to the =defelement=.
+    Values and attributes maps provided are merged with the original
+    ones (the newer rewrite the older), provided traits are appended
+    to the original.
+
+    : (defelement :long-thin-button
+    :   :inherits :button
+    :   :attributes {:layout-width :fill
+    :                :layout-height :wrap})
+
+** neko.ui.listview
+
+   This namespace contains helper functions to manipulate ListViews.
+   Currently it has only two functions: =get-checked= and
+   =set-checked!=, both of them operate on ListViews with multiple
+   check items enabled.
+
+   =get-checked= takes a ListView instance and returns a vector of
+   numbers. These numbers represent the numbers of those items in the
+   list that are checked. Two-argument version takes a ListView and an
+   arbitrary sequence (usually the one from which ListView adapter was
+   constructed) and returns only those elements that are checked. Be
+   careful to provide a sequence not exceeding the number of ListView
+   elements itself.
+
+   =set-checked!= takes a ListView and a sequence of numbers and sets
+   the respective ListView items to be checked.
