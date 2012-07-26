@@ -1,4 +1,3 @@
-
 * Namespaces
 
   This page contains a detailed description of neko namespaces
@@ -54,18 +53,6 @@
     initialize =context= var (see below) or otherwise many neko
     functions won't work correctly.
 
-*** Storing /context/ instance
-
-    Inside the =onCreate= the Application context object is caught and
-    bound to the =context= var. This allows many neko functions to
-    implicitly use it as a singleton rather then require it being
-    passed everywhere.
-
-    You can use this var in your code too instead of getting the
-    application context out of the activity context. Another advantage
-    is that =context= is already type-hinted so you don't need to do
-    it yourself.
-
 ** [[http://alexander-yakushev.github.com/neko/#neko.activity][neko.activity]]
 
    This namespace stores facilities related to the Activity class.
@@ -114,38 +101,14 @@
 
 *** Establishing dynamic scope bindings
 
-    Some neko functions (like =defui=) expect =*activity*= and
-    =*context*= dynamic vars to be bound. Some others provide both
-    options - either to specify the activity explicitly or take it out
-    of the dynamic scope. =with-activity= macro takes the Activity
-    object and establishes the dynamic bindings for the underlying
-    code.
+    Some neko functions expect =*activity*= dynamic var to be bound.
+    Some others provide both options - either to specify the activity
+    explicitly or take it out of the dynamic scope. =with-activity=
+    macro takes the Activity object and establishes the dynamic
+    binding for the underlying code.
 
     : (with-activity a
     :   (find-view :ok-button))
-
-*** Operating on UI thread
-
-    Any code that touches the user interface has to be run on the
-    application UI thread. Neko provides a macro called =on-ui= that
-    takes an activity object and the arbitrary code to run it on the
-    UI thread of this activity.
-
-    : (on-ui a
-    :   (.setText ok-button "OK"))
-
-    =on-ui= automatically establishes =*activity*= and =*context*=
-    bindings for the code being run. If these vars were bound outside
-    the macro call, then these exact bindings would be established
-    inside the UI thread, otherwise they would be bound to the
-    activity argument.
-
-    Code inside =on-ui= is automatically wrapped in try..catch block
-    so if the exception happened on UI thread it won't crash the
-    application.
-
-    You can also use =on-ui*= function which takes an activity and a
-    zero-argument function as arguments.
 
 *** Other useful functions
 
@@ -171,7 +134,36 @@
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.context][neko.context]]
 
-   TODO: this namespace will be changing a lot.
+   This namespaces contains utilities to aid in working with a context.
+
+*** Storing /context/ instance
+
+    Inside the =onCreate= of the Application its context object is
+    caught and bound to the =context= var. This allows many neko
+    functions to implicitly use it as a singleton rather then require
+    it being passed everywhere.
+
+    You can use this var in your code too instead of getting the
+    application context out of the activity context. Another advantage
+    is that =context= is already type-hinted so you don't need to do
+    it yourself.
+
+*** Getting system services
+
+    Alternatively to calling =.getSystemService= on context instance
+    you can use this macro to get services more conveniently. Please
+    keep in mind, that it is a macro with all its implications. You
+    must provide the keyword argument denoting the service directly to
+    the macro.
+
+    : (get-service :alarm)
+
+*** Inflating layouts
+
+    You can use this function to inflate a layout given the resource
+    ID. It returns an inflated View instance.
+
+    : (inflate-layout R$id/item1)
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.data][neko.data]]
 
@@ -223,7 +215,7 @@
     :     (assoc! :sharks-count 5)
     :     (assoc-arbitrary! :shark-weights [300 350 330 320 250])
     :     .commit)
-    
+
     To get a complex value out use =get-arbitrary= function:
 
     : (get-arbitrary (like-map prefs) :shark-weights)
@@ -274,7 +266,80 @@
 
 ** neko.listeners
 
-   TODO: not quite integrated yet.
+   Subnamespaces in this namespace provide different utilities to
+   create event listeners.
+
+   Every listener function takes a callback function as its argument
+   and returns corresponding Listener object. Later you can attach the
+   returned object to the UI element using necessary methods.
+
+   Functional versions of listeners have =-call= suffix.
+
+   The number of arguments a callback function should accept for
+   every event listener can be found in docstrings for the listeners.
+
+   Every listener is also available in macro version (without the
+   =-call= suffix that takes body to execute as argument. It also
+   establishes implicit arguments in the lexical scope. You can find
+   arguments' names in docstrings for listeners.
+
+   For example, here are two identical declarations:
+
+   : (.setOnClickListener ok-button
+   :   (on-click-call (fn [view]
+   :                    (toast (str "View clicked: " view) :long))))
+   :
+   : (.setOnClickListener ok-button
+   :   (on-click (toast (str "View clicked: " view) ;; "view" is implicit
+   :                    :long)))
+
+*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.view][neko.listeners.view]]
+
+    Uility functions and macros for setting listeners corresponding to
+    the android.view.View class.
+
+    List of listeners in this namespace include:
+
+    - on-click
+    - on-create-context-menu
+    - on-drag
+    - on-focus-change
+    - on-key
+    - on-long-click
+    - on-touch
+
+*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.text-view][neko.listeners.text-view]]
+
+    Uility functions and macros for creating listeners corresponding to the
+    android.widget.TextView class.
+
+    List of listeners in this namespace include:
+
+    - on-editor-action
+
+*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.adapter-view][neko.listeners.adapter-view]]
+
+    Uility functions and macros for creating listeners corresponding to the
+    android.widget.AdapterView class.
+
+    List of listeners in this namespace include:
+
+    - on-item-click
+    - on-item-long-click
+    - on-item-selected
+
+*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.dialog][neko.listeners.dialog]]
+
+    Uility functions and macros for setting listeners corresponding to the
+    android.content DialogInterface interface.
+
+    List of listeners in this namespace include:
+
+    - on-cancel
+    - on-click
+    - on-dismiss
+    - on-key
+    - on-multi-choice-click
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.log][neko.log]]
 
@@ -354,9 +419,98 @@
     :
     : (cancel :new-mail)
 
+** neko.resouce
+
+   Provides utilities to resolve application resources.
+
+*** Find any resource
+
+    =get-resource= macro provides an ability to find any resource by
+    the given resource type and the resource name. Both type and name
+    are denoted by keywords. Keyword name is transformed into a static
+    field using the default convention (dashes and dots are replaced
+    by underscores).
+
+    : (= (get-resource :drawable :ic-launcher)
+    :    org.my.app.R$drawable.ic_launcher)
+
+    By default the root application package is used. You can use a
+    namespace-qualified keyword to choose another package for R class.
+
+    : (= (get-resource :layout :android/simple-list-item-1)
+    :    android.R$layout/simple_list_item_1)
+
+    Keep in mind that =get-resource= is a macro and is expanded during
+    the compile time. That means that you should provide type and name
+    keywords to it directly.
+
+    As you can see, using this macro doesn't make declarations much
+    shorter. So far the only benefit of it is that you don't have to
+    import R classes to work with its resources.
+
+*** Special resource macros
+
+    There are a few shortcut macros for different kinds of resources.
+    They take only name keyword as argument.
+
+    The list includes:
+
+    - get-id - same as =(get-resource :id ...)=
+    - get-layout - same as =(get-resource :layout ...)=
+
+    =get-string= macro is different in a way that it returns an actual
+    string rather than its ID.
+
+    : (get-string :app-name)
+    : => Clojure for Android
+
 ** [[http://alexander-yakushev.github.com/neko/#neko.threading][neko.threading]]
 
-   TODO: this namespace will be changed.
+   Utilities used to manage multiple threads on Android.
+
+*** Operating on UI thread
+
+    Any code that touches the user interface has to be run on the
+    application UI thread. Neko provides a macro called =on-ui= that
+    takes arbitrary code to be run it on the main UI thread.
+
+    : (on-ui
+    :   (.setText ok-button "OK"))
+
+    If the current thread is already the UI one, then the code will be
+    directly executed.
+    =on-ui= automatically establishes =*activity*= binding for the
+    code being run if this var was bound in the surrounding dynamic
+    scope.
+
+    Code inside =on-ui= is automatically wrapped in try..catch block
+    so if the exception happened on UI thread it won't crash the
+    application.
+
+    You can also use =on-ui*= function which takes a zero-argument
+    function as argument.
+
+    One more useful function is =on-ui-thread?= which tells whether
+    the thread it is executed on is the UI one.
+
+*** Posting code on View's message queue
+
+    Alternatively you can add code on the message queue of a specific
+    View object you'd like this code to operate on. =post= macro is
+    similar to =on-ui= but additionally takes a View object as first
+    argument.
+
+    : (post ok-button
+    :       (.setText ok-button "OK"))
+
+    There is also =post-delayed= macro that takes additional time
+    argument in milliseconds, and executes its body after this time
+    passes.
+
+    : (post-delayed ok-button 3000             ;; Wait for 3 seconds
+    :               (.setText ok-button "OK"))
+
+    Functional version are available as =post*= and =post-delayed*=.
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.ui][neko.ui]]
 
@@ -369,7 +523,7 @@
    for the acitivity, usually in the activity's =onCreate= method.
    =defui= expects =*context*= var to be bound, so it should be used
    inside either =with-activity= or =do-ui= body.
-v
+
 *** Building a UI tree
 
     =defui= takes a UI tree as an argument. The tree is a vector that
@@ -437,6 +591,18 @@ v
      : (defn get-text [] (.getText ok-button))  ;; No reflection!
      : ...
      : (defui [:button {:def ok-button ....
+
+
+*** Changing element after it is created
+
+    You can use =config!= macro to change existing element's state. It
+    works similarly to =defui=, but additionally takes elements type
+    as an argument. Also it receives attributes as optional arguments
+    rather than in one single map.
+
+    : (config! :button ok-button
+    :          :text "OK"
+    :          :on-click (fn [_] (execute-operation)))
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
 
