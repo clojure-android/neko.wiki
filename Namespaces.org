@@ -1,3 +1,4 @@
+
 * Namespaces
 
   This page contains a detailed description of neko namespaces
@@ -514,26 +515,27 @@
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.ui][neko.ui]]
 
-   Tools for defining and manipulating Android UI elements.
+   Tools for defining and manipulating Android UI elements. This topic
+   has its dedicated page [[https://github.com/alexander-yakushev/neko/wiki/User-interface][here]].
 
-   The most important thing here is =defui= macro. It allows to
+   The most important thing here is =make-ui= macro. It allows to
    declaratively define the UI of your application. This macro is
-   intended as a replacement for XML-defined user interface. =defui=
+   intended as a replacement for XML-defined user interface. =make-ui=
    returns a View and its return value should be set as a content view
    for the acitivity, usually in the activity's =onCreate= method.
-   =defui= expects =*context*= var to be bound, so it should be used
+   =make-ui= expects =*context*= var to be bound, so it should be used
    inside either =with-activity= or =do-ui= body.
 
 *** Building a UI tree
 
-    =defui= takes a UI tree as an argument. The tree is a vector that
+    =make-ui= takes a UI tree as an argument. The tree is a vector that
     contains of these elements:
 
     - element keyword
     - attribute map
     - & other elements
 
-    : (defui [:linear-layout {:layout-height :fill}
+    : (make-ui [:linear-layout {:layout-height :fill}
     :          [:button {:text "A button"
     :                    :enabled true}]])
 
@@ -557,7 +559,7 @@
     will take the specified =do-something= function, wrap it in
     OnClickListener and then generate call to =.setOnClickListener=.
 
-    : (defui [:button {:on-click do-something}])
+    : (make-ui [:button {:on-click do-something}])
 
     Attribute values are also treated specially. If value is a Clojure
     keyword, then it is looked up in the element's value map. This map
@@ -568,35 +570,10 @@
     =:choice-mode-multiple= defined for the =:list-view= element will
     be transformed into =ListView/CHOICE_MODE_MULTIPLE=.
 
-*** Important traits
-
-**** :def
-
-     This trait allows you to bind the element to a var after it is
-     created.
-
-     : (defui [:button {:def ok-button
-     :                  ...}])
-
-     In this example the Button object that is created with defui will
-     be bound to =ok-button= var.
-
-     Note though that before the =defui= is executed, =ok-button= is
-     known only as an unbound var. That means that any code calls
-     methods on it will use reflection. To avoid this =declare= all
-     vars with necessary type hints at the beginning of the namespace.
-
-     : (declare ^android.widget.Button ok-button)
-     :
-     : (defn get-text [] (.getText ok-button))  ;; No reflection!
-     : ...
-     : (defui [:button {:def ok-button ....
-
-
 *** Changing element after it is created
 
     You can use =config!= macro to change existing element's state. It
-    works similarly to =defui=, but additionally takes elements type
+    works similarly to =make-ui=, but additionally takes elements type
     as an argument. Also it receives attributes as optional arguments
     rather than in one single map.
 
