@@ -634,3 +634,62 @@
 
    =set-checked!= takes a ListView and a sequence of numbers and sets
    the respective ListView items to be checked.
+
+** [[http://alexander-yakushev.github.com/neko/#neko.ui.adapters][neko.ui.adapters]]
+
+   This namespace provides custom adapters for ListView and Spinner.
+
+*** ref-adapter
+
+    =ref-adapter= function creates an Adapter that watches over a
+    reference type and updates itself when the reference is updated.
+    =ref-adapter= takes three arguments:
+
+    - =create-view-fn= - a function of zero arguments that returns a
+      new View instance that acts as single ListView item;
+    - =update-view-fn= - a function that takes four arguments: item's
+      position in the ListView, View instance of the item, parent
+      container and the data for the current item. The function should
+      update the View instance with the provided data;
+    - =ref-type= is a ref or an atom that stores data;
+    - =access-fn= (optional) - a function that is called on the
+      dereferenced =ref-type= to get the list that should be displayed
+      by ListView. By default =identity= function is used.
+
+    ref-adapter implements View caching technique. If View for the
+    element has not been created yet, =create-view-fn= is called to
+    create it. Then =update-view-fn= is called on the View with data
+    provided.
+
+    =access-fn= allows a reference type to store some broader data
+    structure (a map, for example) and to display only part of it in
+    a ListView.
+
+    When the reference type is updated, adapter updates automatically.
+
+    The following example demonstrates usage of ref-adapter along with
+    ListView:
+
+    : (def alphabet
+    :   (atom {:type :phonetic
+    :          :letters ["alpha" "bravo" "charlie" "delta"]}))
+    :
+    : (def adapter (ref-adapter
+    :               (fn [] (make-ui [:text-view {}]))
+    :               (fn [position view _ data]
+    :                 (.setText ^TextView view (str position ". " data)))
+    :               alphabet
+    :               :letters))
+    :
+    : ;; Somewhere in Activity.onCreate()
+    : ... (make-ui [:list-view {:adapter adapter}])
+    :
+    : ;; Now the created ListView displays four items:
+    : ;; 1. alpha
+    : ;; 2. bravo
+    : ;; 3. charlie
+    : ;; 4. delta
+    :
+    : (swap! alphabet update-in :letters conj "echo")
+    :
+    : ;; ListView automatically appended another item: 5. echo
