@@ -93,6 +93,32 @@
     only two values each inside, since they can't serve as containers
     to other elements.
 
+*** Injecting already created elements into the layout
+
+    By default, =make-ui= expects every element in the UI tree to be a
+    vector. If it is not, then the element is eval'ed until it finally
+    becomes a vector.
+
+    : (make-ui (vec (concat [:linear-layout {}]
+    :                       (map (fn [i]
+    :                              [:button {:text (str i)}])
+    :                            (range 10)))))
+
+    In this example =make-ui= will evaluate every form until it
+    becomes a vector, so what we'll get is a linear layout with ten
+    buttons, named from "0" to "9".
+
+    If you want to insert an arbitrary, already created View inside
+    your UI tree, you have to explicitly mark it with single quote
+    symbol.
+
+    : (let [cancel-button (Button. context)]
+    :   (.setText cancel-button "Cancel")
+    :   (make-ui [:linear-layout {}
+    :             [:button {:text "OK"}]
+    :             'cancel-button]))
+
+
 *** Attributes
 
     Many properties for Android UI elements follows a convention of
@@ -193,8 +219,19 @@
        object to it. Under the hood it generates a call to =(def
        _value_ _current-object_)=.
 
-       Example: =[:button {:def ok}]= defines a var =ok= which stores
-       the button object.
+       Example: =[:button {:def ok-button}]= defines a var =ok-button=
+       which stores the button object.
+
+       Note though that before the =make-ui= is executed, =ok-button= is
+       known only as an unbound var. That means that any code calls
+       methods on it will use reflection. To avoid this =declare= all
+       vars with necessary type hints at the beginning of the namespace.
+
+       : (declare ^android.widget.Button ok-button)
+       :
+       : (defn get-text [] (.getText ok-button))  ;; No reflection!
+       : ...
+       : (make-ui [:button {:def ok-button ....
 
      - *:text*, used by :button, :edit-text, :text-view.
 
