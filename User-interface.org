@@ -139,7 +139,7 @@
     By using this feature we didn't even need to have an explicit
     =:orientation= attribute handler for linear layout in the previous
     example. The attribute pair =:orientation :vertical= was turned
-    into =(.setOrientation LinearLayout/HORIZONTAL)=, which is exactly
+    into =(.setOrientation LinearLayout/VERTICAL)=, which is exactly
     what we need.
 
 **** Special values
