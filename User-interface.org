@@ -38,7 +38,7 @@
    - *Highly extensible*. Neko provides you all tools to write your own
      elements and attribute transformers.
    - *No performance overhead.* The transformation from declarative
-     neko.ui code to Java constructors and setters happen in real time.
+     neko.ui code to Java constructors and setters happens in compile time.
      It means that neko.ui is even faster than XML-based layouts.
 
      This allows neko.ui to be considered a viable replacement for the
