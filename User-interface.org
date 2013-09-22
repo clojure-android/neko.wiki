@@ -55,7 +55,7 @@
 #+begin_src clojure
 (make-ui [:linear-layout {:orientation :vertical}
           [:edit-text {:hint "Put your name here"}]
-          [:button {:text "Submit",
+          [:button {:text "Submit"
                      :on-click (fn [_] (submit-name))}]])
 #+end_src
 
@@ -467,6 +467,7 @@
      attributes in the parameters map. You can also modify the
      resulting options map by returning a map like following:
 
+#+begin_src clojure
 (deftrait :foobar
   {:attributes [:foo :bar]
    :applies? (every #{:foo :bar} attrs)} ;; Trait will only apply if
@@ -475,3 +476,4 @@
   (.setFooBar wdg (:foo attrs) (:bar attrs))
   {:options-fn #(assoc % :cached-foo foo)}) ;; Put value of foo onto
                                             ;; the options map
+#+end_src
