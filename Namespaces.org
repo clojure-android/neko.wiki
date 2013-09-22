@@ -1,6 +1,3 @@
-
-* Namespaces
-
   This page contains a detailed description of neko namespaces
   describing most of the possible usages for each of them. To inspect
   all functions and their documentation see the Marginalia docs.
@@ -12,6 +9,11 @@
   Clojure, you still need to study how it is developed in Java.
   Fortunately there are lots of educational materials to get you
   started./
+
+** neko.action-bar
+
+   Provides utilities to modify application's action bar. For
+   detailed see [[https://github.com/alexander-yakushev/neko/wiki/Action-bar][Action bar]] page.
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.application][neko.application]]
 

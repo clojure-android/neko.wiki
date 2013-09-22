@@ -1,6 +1,3 @@
-
-* Action bar
-
   Neko provides tools to create Android action bar (UI element that
   was introduced in Android Honeycomb). Relevant functions can be
   found in =neko.action-bar= namespace.
