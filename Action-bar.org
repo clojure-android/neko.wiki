@@ -60,14 +60,14 @@
 (setup-action-bar
  a {...
     :navigation-mode :tabs
-    :tabs [[:tab {:text "Alpha"
-                  :tab-listener (tab-listener
-                                 :on-tab-selected (fn [tab ft]
-                                                    (toast "alpha")))}]
-           [:tab {:text "Beta"
-                  :tab-listener (tab-listener
-                                 {:on-tab-selected (fn [tab ft]
-                                                     (toast "beta"))})}]]})
+    :tabs [ [:tab {:text "Alpha"
+                   :tab-listener (tab-listener
+                                  :on-tab-selected (fn [tab ft]
+                                                     (toast "alpha")))}]
+            [:tab {:text "Beta"
+                   :tab-listener (tab-listener
+                                  {:on-tab-selected (fn [tab ft]
+                                                      (toast "beta"))})}]]})
 #+end_src
 
    There is even simpler method if the only thing you want from tabs
