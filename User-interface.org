@@ -1,5 +1,3 @@
-* User interface
-
 ** Introduction
 
    Android SDK comes with a declarative way to define your UI in XML.
@@ -19,11 +17,6 @@
      compilation stage. You can't manipulate things written in XML
      from the Java side, and the possibilities for extending the
      existing behavior of XML config transformation is very limited.
-   - *Slightly slow.* The process of transforming XML layouts into real
-     Android views (also called inflating) actually happens at the
-     moment of Activity initialization. Hence for some very complex
-     layouts this can notably increase the loading time of the
-     activity.
 
    On the other hand, neko provides it's own solution to describe user
    interface declaratively. Among other advantages it brings similar to Android's
@@ -37,9 +30,6 @@
      repetitive UI elements or reuse some common idioms).
    - *Highly extensible*. Neko provides you all tools to write your own
      elements and attribute transformers.
-   - *No performance overhead.* The transformation from declarative
-     neko.ui code to Java constructors and setters happens in compile time.
-     It means that neko.ui is even faster than XML-based layouts.
 
      This allows neko.ui to be considered a viable replacement for the
      original UI framework when writing applications in Clojure.
@@ -62,17 +52,19 @@
 
     For example:
 
-    : (make-ui [:linear-layout {:orientation :vertical}
-    :           [:edit-text {:hint "Put your name here"}]
-    :           [:button {:text "Submit",
-    :                     :on-click (fn [_] (submit-name))}]])
+#+begin_src clojure
+(make-ui [:linear-layout {:orientation :vertical}
+          [:edit-text {:hint "Put your name here"}]
+          [:button {:text "Submit",
+                     :on-click (fn [_] (submit-name))}]])
+#+end_src
 
     Let's examine in detail every part of this example.
 
-    Element type is a keyword that represents Android UI
-    view. Every element type has its respective class name, attributes
-    it can contain, default attribute values and other parameters. You
-    can see a list of all available elements by calling
+    Element type is a keyword that represents Android UI view. Every
+    element type has its respective class name, attributes it can
+    contain, default attribute values and other parameters. You can
+    see a list of all available elements by calling
     =(neko.doc/describe)=. Also you can expect each element separately
     by providing an element type to =describe=.
 
@@ -94,29 +86,30 @@
 
 *** Injecting already created elements into the layout
 
-    By default, =make-ui= expects every element in the UI tree to be a
-    vector. If it is not, then the element is eval'ed until it finally
-    becomes a vector.
+    =make-ui= expects every element in the UI tree to be a
+    sequence (or nil, then it will simply be ignored).
 
-    : (make-ui (vec (concat [:linear-layout {}]
-    :                       (map (fn [i]
-    :                              [:button {:text (str i)}])
-    :                            (range 10)))))
+#+begin_src clojure
+(make-ui (concat [:linear-layout {}]
+                 (map (fn [i]
+                        [:button {:text (str i)}])
+                      (range 10))))
+#+end_src
 
     In this example =make-ui= will evaluate every form until it
     becomes a vector, so what we'll get is a linear layout with ten
     buttons, named from "0" to "9".
 
-    If you want to insert an arbitrary, already created View inside
-    your UI tree, you have to explicitly mark it with single quote
-    symbol.
+    You can also insert an arbitrary, already created View inside
+    your UI tree.
 
-    : (let [cancel-button (Button. context)]
-    :   (.setText cancel-button "Cancel")
-    :   (make-ui [:linear-layout {}
-    :             [:button {:text "OK"}]
-    :             'cancel-button]))
-
+#+begin_src clojure
+(let [cancel-button (Button. context)]
+  (.setText cancel-button "Cancel")
+  (make-ui [:linear-layout {}
+            [:button {:text "OK"}]
+            cancel-button]))
+#+end_src
 
 *** Attributes
 
@@ -151,9 +144,11 @@
      like this: =:progress-style :style-spinner=. On the other hand an
      element can contain a mapping of special keywords to values:
 
-     : ;; somewhere in :progress-dialog definition
-     : :values {:horizontal ProgressDialog/STYLE_HORIZONTAL
-     :          :spinner    ProgressDialog/STYLE_SPINNER}
+#+begin_src clojure
+;; somewhere in :progress-dialog definition
+:values {:horizontal ProgressDialog/STYLE_HORIZONTAL
+         :spinner    ProgressDialog/STYLE_SPINNER}
+#+end_src
 
      This allows you to specify the attribute like
      =:progress-style :spinner= instead.
@@ -174,16 +169,20 @@
     by using a two-arguments version of =make-ui= that takes a context
     object as its first argument. Example:
 
-    : ;; main-activity is an Activity object
-    :
-    : (make-ui main-activity [:progress-dialog {:style :spinner}])
+#+begin_src clojure
+;; main-activity is an Activity object
+
+(make-ui main-activity [:progress-dialog {:style :spinner}])
+#+end_src
 
     Passing additional arguments to a constructor can be dove via
     =:constructor-args= attribute which takes a list of arguments.
     Note that you have to specify only *additional* arguments as the
     first argument (a context) is provided automatically.
 
-    : (make-ui [:foo {:constructor-args [1 2]}])
+#+begin_src clojure
+(make-ui [:foo {:constructor-args [1 2]}])
+#+end_src
 
 *** Traits
 
@@ -212,27 +211,32 @@
      means, that every element that inherits from =:view= also gets
      this trait.
 
-     - *:def*, used by :view
+     - *:def*, used by =:view=
 
-       Takes a symbol provided to =:def= attribute and binds the
-       object to it. Under the hood it generates a call to =(def
-       _value_ _current-object_)=.
+       Takes a namespace-qualified symbol provided to =:def= attribute
+       and binds the object to it. Under the hood it generates a call
+       to =(def _value_ _current-object_)=.
 
-       Example: =[:button {:def ok-button}]= defines a var =ok-button=
-       which stores the button object.
+       Example: =[:button {:def `ok-button}]= defines a var
+       =ok-button= in the current namespace to store the button
+       object.
 
-       Note though that before the =make-ui= is executed, =ok-button= is
-       known only as an unbound var. That means that any code calls
-       methods on it will use reflection. To avoid this =declare= all
-       vars with necessary type hints at the beginning of the namespace.
+       Note though that before the =make-ui= is executed, =ok-button=
+       is not known to the rest of the code. This will lead to
+       compilation errors during AOT-compilation. To avoid this,
+       =declare= all vars with necessary type hints at the beginning
+       of the namespace.
 
-       : (declare ^android.widget.Button ok-button)
-       :
-       : (defn get-text [] (.getText ok-button))  ;; No reflection!
-       : ...
-       : (make-ui [:button {:def ok-button ....
+#+begin_src clojure
+(declare ^android.widget.Button ok-button)
 
-     - *:text*, used by :button, :edit-text, :text-view.
+(defn get-text [] (.getText ok-button))  ;; No reflection!
+
+...
+(make-ui [:button {:def `ok-button ....
+#+end_src
+
+     - *:text*, used by =:button=, =:edit-text=, =:text-view=.
 
        Sets the element's text to a string, integer ID or a keyword
        representing the string resource provided to =:text= attribute.
@@ -240,15 +244,17 @@
        This only differs from the default =.setText= setter because it
        resolves the string resource if keyword is provided as a value.
 
-       Example: =[:button {:text R$string/app_name}]=.
+       Example: =[:button {:text :app-name}]=.
 
-     - *:layout-params*, used by :view-group.
+     - *:layout-params*, used by =:view-group=.
 
-       Operates on the following attributes: =:layout-height=,
-       =:layout-width=, =:layout-weight=. Creates an appropriate
-       LayoutParams object based on these attributes and the type of
-
-       the container, and applies it to the current element.
+       Operates on the vast number of attributes: =:layout-height=,
+       =:layout-width= by default, =:layout-weight= and
+       =:layout-gravity= for LinearLayout, all types of relative
+       descriptions for RelativeLayout,
+       =:layout-margin-top/left/right/bottom= for both Linear and
+       RelativeLayout. Creates an appropriate LayoutParams object
+       based on these attributes and the type of the container.
 
        Values for =:layout-height= and =:layout-width= can have two
        special ones: =:fill= and =:wrap= which correspond to
@@ -257,16 +263,19 @@
 
        Example:
 
-       : [:linear-layout {}
-       :  [:button {:layout-width :fill
-       :            :layout-height :wrap
-       :            :layout-weight 1}]]
+#+begin_src clojure
+[:linear-layout {}
+ [:button {:layout-width :fill
+           :layout-height :wrap
+           :layout-weight 1}]]
+#+end_src
 
-     - *:id*, used by :view.
+     - *:id*, used by =:view=.
 
-       Actually it consists of two separate traits: =:id= and
-       =:id-holder=. These trait are used to imitate a ViewHolder
-       pattern.
+       First of all, this trait sets ID of the widget to the value of
+       =:id= attribute (by calling =.setId= method. But its primary
+       goal lies in conjunction with =:id-holder= trait. These two
+       traits are used to imitate a ViewHolder pattern.
 
        ViewHolder is usually implemented for quick access to inside
        elements of the container. Here's the use case: suppose you
@@ -280,8 +289,8 @@
        =findViewById= method on the top-level container and provide
        subelement's update. However scanning through XML takes time,
        which is obviously undesirable. Here's where ViewHolder kicks
-       in. It looks like this: for every top-level container a special
-       Holder object is created that stores references to the
+       in. It looks like this: for every top-level container, a
+       special Holder object is created that stores references to the
        subelement of this container, and this object is saved into
        container by calling =setTag=. Next time to get the inside
        elements you only have to call =getTag= which returns the
@@ -297,13 +306,15 @@
 
        Example:
 
-       : (def contact-item [:linear-layout {:id-holder true}
-       :                    [:linear-layout {:orientation :vertical}
-       :                     [:text-view {:id ::name}]
-       :                     [:text-view {:id ::email}]]
-       :                    [:button {:id ::submit}]])
-       :
-       : (::email (.getTag contact-item)) => returns TextView object
+#+begin_src clojure
+(def contact-item [:linear-layout {:id-holder true}
+                   [:linear-layout {:orientation :vertical}
+                    [:text-view {:id ::name}]
+                    [:text-view {:id ::email}]]
+                   [:button {:id ::submit}]])
+
+(::email (.getTag contact-item)) => returns TextView object
+#+end_src
 
 ** Ways of extension
 
@@ -314,7 +325,7 @@
 *** Defining new elements
 
     You can define new elements in any part of your program (but
-    obviously prior to using them) with =neko.ui.mapping.defelement=
+    obviously prior to using them) with =neko.ui.mapping/defelement=
     function. It takes an element's name (which should be a keyword)
     and optional key-value arguments. Here's the list of them:
 
@@ -335,13 +346,15 @@
 
     Example:
 
-    : (defelement  :image-view
-    :   :classname android.widget.ImageView
-    :   :inherits  :view
-    :   :traits    [:specific-image-trait :some-more-trait]
-    :   :values    {:fit-xy ImageView$ScaleType/FIT_XY
-    :               :matrix ImageView$ScaleType/MATRIX}
-    :   attributes {:image-resource android.R$sym_def_app_icon})
+#+begin_src clojure
+(defelement  :image-view
+  :classname android.widget.ImageView
+  :inherits  :view
+  :traits    [:specific-image-trait :some-more-trait]
+  :values    {:fit-xy ImageView$ScaleType/FIT_XY
+              :matrix ImageView$ScaleType/MATRIX}
+  attributes {:image-resource android.R$sym_def_app_icon})
+#+end_src
 
     Here we define an element called =:image-view= which represents an
     original ImageView. We inherit it from =:view= which automatically
@@ -354,15 +367,16 @@
 
 *** Creating new traits
 
-    First lets recall what a trait is. Trait is a special function
-    that turns some attribute(s) into Java interop code. Since most of
+    First, let us recall what a trait is. Trait is a special function
+    that takes some attribute(s) out of the attribute map and
+    performs specific actions based on their values. Since most of
     the attributes are covered by the default transformation into a
     setter, traits are only necessary for more complex cases.
 
-    There is a special macro called =neko.ui.traits.deftrait= for
+    There is a special macro called =neko.ui.traits/deftrait= for
     creating traits. Here is how its arguments look like:
 
-    : [trait-name docstring? match-predicate? codegen-fn]
+    : [trait-name docstring? param-map? args-vector & body]
 
     Let's describe them one by one:
 
@@ -370,61 +384,34 @@
       name is to be added to UI elements' trait list.
     - *docstring* (optional argument) is a way to add some info about
       the trait, and can be later accessible via =neko.doc/describe=.
-    - *match-predicate* (optional argument) is a function that takes
-      an attribute map and returns if the trait should be applied on
-      this element. Usually it should just check if the needed
-      attribute is present on the map, so this behavior is used by
-      default (where checked attribute is the same as trait's name.
-      So, for instance, trait named =:text= will be only applied if
-      element's attribute map contains =:text= attribute). So you only
-      have to specify this predicate only for more complicated traits
-      (e.g. you need to check if two or more attributes are present).
-    - *codegen-fn* is the main part of the trait. It is a function
-      that takes four arguments: object symbol, attributes map, code
-      generated so far and an options map. This function is relatively
-      complex so it deserves a separate section following by.
+    - *param-map* (optional argument) is a function that takes a map
+      with certain trait parameters. The following parameters are
+      supported:
+      + =:attributes= - should be a vector of keywords that denote
+        attributes, which trait is applied to. By default, trait is
+        looking for the attribute with the same name as itself. Hence,
+        trait named =:text= will be only applied if element's
+        attribute map contains =:text= attribute. But if a trait
+        operates on more than one attribute, this parameter allows to
+        specify it. Also this parameter is used to determine which
+        attributes should be removed from the map after trait finishes.
+      + =:applies?= - if you need even more complex method to
+        determine whether trait should be applied to the given widget
+        and attributes, you can put it into this parameter. This
+        should be an expression that returns a boolean value. The
+        expression can use all variables from *args-vector*.
+    - *args-vector* is a binding vector for the trait function.
+      Remember that trait functions take widget, attributes map and
+      options map, but it's up to you how to destructure it.
+    - *body* is the main part of the trait. It operates on passed UI
+      widget based on attributes' values.
 
-**** Code generating function
-
-     The usual life cycle of a codegen function looks like this: take
-     necessary attributes from the attribute map, generate the interop
-     code from it, append it to the code generated earlier by other
-     traits and clean up attribute map from processed attributes.
-
-     In most of the cases the attribute being processed matches the
-     trait's name. Because this is the default behavior, codegen-fn
-     can return only the generated code. If so, attribute with trait's
-     name will be automatically removed from the attributes map.
-
-     In this example we create a trait named =:foo= that generates a
-     call to =.setFooBar= with the value of =:foo= attribute. The
-     attribute will be automatically removed from the map in the end.
-
-     : (deftrait :foo
-     :   "You may put docs here"
-     :   (fn [obj attrs code options]
-     :     (conj code
-     :           `(.setFooBar ~obj ~(:foo attrs)))))
-
-     Why do we need to remove anything from the attribute map? If you
-     remember, after all traits are applied the default attribute
-     transformer kicks in that turns all attributes that remained into
-     simple setters. Since a trait already processed its attribute, we
-     don't want the default transformer to do this again (besides
-     incorrectly).
-
-     Although there might be cases where you need to clean attribute
-     map in a more complex way (e.g. you processed several attributes
-     and want to remove them all). For this cases your codegen
-     function should return a map with =:code= value and optional
-     values =:attributes-fn= and =:options-fn=.
-
-     : (deftrait :bar
-     :   #(every #{:foo :bar} %) ;; It's a match-predicate that checks if both attributes are present
-     :   (fn [obj attrs code options]
-     :     {:attributes-fn #(dissoc % :foo :bar) ;; Remove both attributes in the end
-     :      :code `(conj code
-     :                   `(.setFooBar ~obj ~(:foo attrs) ~(:bar attrs)))}))
+      Usually trait's body doesn't have to return anything. Also you
+      might want to change what happens to the attribute map after
+      the trait finishes (by default, the used attributes are
+      dissoc'ed from it). Same for options map. To provide your
+      custom update functions for this two maps, your trait body
+      should return a map with =:attributes-fn= and/or =:options-fn= values.
 
 **** Options
 
@@ -453,3 +440,38 @@
      of codegen-fn) options map is not changed as a result of trait's
      activity. =:options-fn= if provided takes options map as an
      argument and can put new values to it or remove existing ones.
+
+**** Examples
+
+     In this example we create a trait named =:foo= that generates a
+     call to =.setFooBar= with the value of =:foo= attribute. The
+     attribute will be automatically removed from the map in the end.
+
+#+begin_src clojure
+(deftrait :foo
+  "You may put docs here"
+  [wdg attrs opts]
+  (.setFooBar wdg (:foo attrs)))
+#+end_src
+
+     Why do we need to remove anything from the attribute map? If you
+     remember, after all traits are applied the default attribute
+     transformer kicks in that turns all attributes that remained into
+     simple setters. Since a trait already processed its attribute, we
+     don't want the default transformer to do this again (besides,
+     incorrectly).
+
+     Although there might be cases where you need to clean attribute
+     map in a more complex way (e.g. you processed several attributes
+     and want to remove them all). For this you can specify a list of
+     attributes in the parameters map. You can also modify the
+     resulting options map by returning a map like following:
+
+(deftrait :foobar
+  {:attributes [:foo :bar]
+   :applies? (every #{:foo :bar} attrs)} ;; Trait will only apply if
+                                         ;; both attributes are present
+  [wdg attrs options]
+  (.setFooBar wdg (:foo attrs) (:bar attrs))
+  {:options-fn #(assoc % :cached-foo foo)}) ;; Put value of foo onto
+                                            ;; the options map

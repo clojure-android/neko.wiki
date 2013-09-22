@@ -2,5 +2,5 @@ Welcome to the Neko wiki! The following pages contain the documentation on neko 
 
 - [[https://github.com/alexander-yakushev/neko/wiki/Namespaces][Namespaces]] - the list of all namespaces and most of the useful functions in them.
 - [[https://github.com/alexander-yakushev/neko/wiki/User-interface][User interface]] - a detailed guide to creating UI with neko.
-- [[https://github.com/alexander-yakushev/neko/wiki/Action-bar][Action Bar]] - instructions on how to modify Android action bar.
+- [[https://github.com/alexander-yakushev/neko/wiki/Action-bar][Action bar]] - instructions on how to modify Android action bar.
 - [[https://github.com/alexander-yakushev/neko/wiki/Working-with-SQLite][Working with SQLite]] - a reference documentation on neko.data.sqlite namespace.
