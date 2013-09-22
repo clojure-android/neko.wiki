@@ -67,7 +67,7 @@
             [:tab {:text "Beta"
                    :tab-listener (tab-listener
                                   {:on-tab-selected (fn [tab ft]
-                                                      (toast "beta"))})}]]})
+                                                      (toast "beta"))})}] ]})
 #+end_src
 
    There is even simpler method if the only thing you want from tabs
