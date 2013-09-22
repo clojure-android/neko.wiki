@@ -153,6 +153,6 @@
 #+begin_src clojure
 (db-query-seq @db :employees {:vacation false})
 
-=> ({:_id 5, :name "John Doe", :certificate #<byte[] [B@64dfeb>}
-    {:_id 17, :name "Don Joe", :certificate #<byte[] [B@a8c19b>})
+=> ({:_id 5, :name "John Doe", :vacation false, :certificate #<byte[] [B@64dfeb>}
+    {:_id 17, :name "Don Joe", :vacation false, :certificate #<byte[] [B@a8c19b>})
 #+end_src
