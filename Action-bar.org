@@ -79,7 +79,8 @@
 
 #+begin_src clojure
 {...
- :tabs [[:tab {:text "Alpha"
+ :tabs [
+        [:tab {:text "Alpha"
                :tab-listener (simple-fragment
                               [:text-view {:text "Default text"
                                            :text-size [30 :dp]}])}]
