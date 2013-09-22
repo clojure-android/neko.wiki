@@ -115,8 +115,9 @@
 ** [[http://alexander-yakushev.github.com/neko/#neko.compilation][neko.compilation]]
 
    Functions in this namespace are responsible for instantiating the
-   dynamic compilation. Rather then working with this namespace
-   directly consider using =defapplication= macro instead.
+   dynamic compilation. Unless you are not satisfied with neko's
+   default behavior with regard to dynamic compilation, you won't
+   probably need to use this namespace.
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.context][neko.context]]
 
@@ -222,14 +223,14 @@
 
     : (safe-for-ui (/ 1 0))
 
-    /Warning: do not directly use the functional version available by
-    the name =safe-for-ui*= because it will always be compiled
-    regardless of the build type./
+    /Warning: do not directly use the functional version available by/
+    /the name =safe-for-ui*= because it will always be compiled/
+    /regardless of the build type./
 
 *** Examining UI exceptions
 
-    When the exception or error happens in the code wrapped with
-    =safe-for-ui=, you will see a Toast notifying about what happened.
+    When an exception or error happens in the code wrapped with
+    =safe-for-ui=, you will see a Toast notifying you what happened.
     You can get the Throwable object to examine it in more detail by
     calling =ui-e= function.
 
@@ -246,9 +247,10 @@
    Contains functions for neko initialization and setting runtime
    flags. Functions in this namespace are responsible for neko
    initialization and starting the nREPL server, and depend on the
-   build type of the project (debug or release). Rather then working
-   with this namespace directly consider using =defapplication= macro
-   instead.
+   build type of the project (debug or release). The only useful thing
+   for you here is =init= which takes application context and some
+   optional arguments. The call of this function is already done after
+   the splash, if you created your project with the latest lein-droid.
 
 ** neko.listeners
 
@@ -332,11 +334,11 @@
    Contains logging utilities. You can use the following functions
    directly from this namespace:
 
-   - log-debug
-   - log-error
-   - log-info
-   - log-verbose
-   - log-warn
+   - =d= - debug
+   - =e= - error
+   - =i= - info
+   - =v= - verbose
+   - =w= - warning
 
    Each logging function takes a tag, a message and optionally a
    Throwable instance as arguments.
@@ -426,29 +428,59 @@
     : (= (get-resource :layout :android/simple-list-item-1)
     :    android.R$layout/simple_list_item_1)
 
-    Keep in mind that =get-resource= is a macro and is expanded during
-    the compile time. That means that you should provide type and name
-    keywords to it directly.
+    Some attributes (such as View's =:text= or ImageView's =:image=
+    allow specifying resource keywords directly, without calling
+    get-resource.
 
-    As you can see, using this macro doesn't make declarations much
-    shorter. So far the only benefit of it is that you don't have to
-    import R classes to work with its resources.
+#+begin_src clojure
+[:linear-layout {}
+ [:text-view {:text :app-name}]
+ [:image-view {:image :ic-launcher}]]
+#+end_src
 
-*** Special resource macros
+*** Special resource functions
 
     There are a few shortcut macros for different kinds of resources.
     They take only name keyword as argument.
 
     The list includes:
 
-    - get-id - same as =(get-resource :id ...)=
-    - get-layout - same as =(get-resource :layout ...)=
+    - =get-id= - same as =(get-resource :id ...)=
+    - =get-layout= - same as =(get-resource :layout ...)=
+    - =get-drawable= - like =(get-resource :drawable ...)=, but
+      returns Drawable object for the given resource keyword
+    - =get-string= - like =(get-resource :string ...)=, but returns
+      string for the given resource keyword. Can also take optional
+      format values to the resource string.
 
-    =get-string= macro is different in a way that it returns an actual
-    string rather than its ID.
+*** Compile-time resource resolution
 
-    : (get-string :app-name)
-    : => Clojure for Android
+    The described functions use reflection to go from keywords to
+    integer IDs. In case this becomes a bottle-neck, Neko provides
+    macros that mirror functions above in compile-time. =get-resource=
+    becomes =resolve-resource=, all other functions have =resolve=
+    instead of =get= in them. The difference is in =resolve-drawable=
+    and =resolve-string= macros that return just the resource ID
+    rather than final object.
+
+    Please note, that since =resolve-...= are macros, you have to
+    provide keywords to them directly (i.e. not through a variable).
+
+*** Special compile-time reader syntax
+
+    You can use special data readers for turning keywords into integer
+    IDs in compile-time. They are: =#res/id=, =#res/layout=,
+    =#res/string= and =#res/drawable=. Using these data readers before
+    resource keywords is equivalent to calling resolve macros
+    manually. The benefit of these readers is that you don't have to
+    import anything into your namespace to use them (and also less
+    parentheses).
+
+#+begin_src clojure
+[:linear-layout {}
+ [:text-view {:text #res/string :app-name}]
+ [:image-view {:image #res/drawable :ic-launcher}]]
+#+end_src
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.threading][neko.threading]]
 
@@ -500,16 +532,14 @@
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.ui][neko.ui]]
 
-   Tools for defining and manipulating Android UI elements. This topic
-   has its dedicated page [[https://github.com/alexander-yakushev/neko/wiki/User-interface][here]].
+   Tools for defining and manipulating Android UI elements. See
+   [[https://github.com/alexander-yakushev/neko/wiki/User-interface][User interface]] page for detailed instructions.
 
    The most important thing here is =make-ui= macro. It allows to
    declaratively define the UI of your application. This macro is
    intended as a replacement for XML-defined user interface. =make-ui=
    returns a View and its return value should be set as a content view
    for the acitivity, usually in the activity's =onCreate= method.
-   =make-ui= expects =*context*= var to be bound, so it should be used
-   inside either =with-activity= or =do-ui= body.
 
 *** Building a UI tree
 
@@ -520,9 +550,11 @@
     - attribute map
     - & other elements
 
-    : (make-ui [:linear-layout {:layout-height :fill}
-    :          [:button {:text "A button"
-    :                    :enabled true}]])
+#+begin_src clojure
+(make-ui [:linear-layout {:layout-height :fill}
+          [:button {:text "A button"
+                    :enabled true}]])
+#+end_src
 
     The element keyword represents the element you want to create. Thus
     =:button= stands for android.widget.Button, =:linear-layout= - for
@@ -535,16 +567,16 @@
     Clojure keywords. By default attributes are processed in such
     fashion that these pairs are trasformed into setter calls. So for
     instance, =:editable false= is transformed into =(.setEditable
-    EditText765 false)=. For non-standard attributes the so called
-    *traits* can be defined. Trait is a function that takes an
-    attribute map and generates code for the attribute(s) it
-    represents. All traits of the element process the attribute map
-    before the default handler kicks in. Every element has its own
+    edit-wdg false)=. For non-standard attributes the so
+    called *traits* can be defined. Trait is a function that takes an
+    attribute map and performs some actions for the attribute(s) it
+    represents. All traits of the element are applied to the attribute
+    map before the default handler kicks in. Every element has its own
     traits list. In the following example a special *on-click* trait
-    will take the specified =do-something= function, wrap it in
-    OnClickListener and then generate call to =.setOnClickListener=.
+    will take specified anonymous function, wrap it in OnClickListener
+    and then generate call to =.setOnClickListener=.
 
-    : (make-ui [:button {:on-click do-something}])
+    : (make-ui [:button {:on-click (fn [w] (toast "Clicked!"))}])
 
     Attribute values are also treated specially. If value is a Clojure
     keyword, then it is looked up in the element's value map. This map
@@ -557,14 +589,15 @@
 
 *** Changing element after it is created
 
-    You can use =config!= macro to change existing element's state. It
-    works similarly to =make-ui=, but additionally takes elements type
-    as an argument. Also it receives attributes as optional arguments
-    rather than in one single map.
+    You can use =config= function to change existing element's state.
+    It works similarly to =make-ui=, but receives attributes as
+    optional arguments rather than in one single map.
 
-    : (config! :button ok-button
-    :          :text "OK"
-    :          :on-click (fn [_] (execute-operation)))
+#+begin_src clojure
+(config! ok-button
+         :text "OK"
+         :on-click (fn [_] (execute-operation)))
+#+end_src
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
 
@@ -583,11 +616,13 @@
     - values - a map of specific attribute values
     - inherits - see below.
 
-    : (defelement :text-view
-    :   :classname android.widget.TextView
-    :   :traits [:def :layout-params]
-    :   :attributes {:text :default-text}
-    :   :values {:default-text "I am a textview"})
+#+begin_src clojure
+(defelement :text-view
+  :classname android.widget.TextView
+  :traits [:def :layout-params]
+  :attributes {:text :default-text}
+  :values {:default-text "I am a textview"})
+#+end_src
 
 *** Define an element based on an existing one
 
@@ -597,10 +632,12 @@
     ones (the newer rewrite the older), provided traits are appended
     to the original.
 
-    : (defelement :long-thin-button
-    :   :inherits :button
-    :   :attributes {:layout-width :fill
-    :                :layout-height :wrap})
+#+begin_src clojure
+(defelement :long-thin-button
+  :inherits :button
+  :attributes {:layout-width :fill
+               :layout-height :wrap})
+#+end_src
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.ui.listview][neko.ui.listview]]
 
@@ -655,26 +692,29 @@
     The following example demonstrates usage of ref-adapter along with
     ListView:
 
-    : (def alphabet
-    :   (atom {:type :phonetic
-    :          :letters ["alpha" "bravo" "charlie" "delta"]}))
-    :
-    : (def adapter (ref-adapter
-    :               (fn [] (make-ui [:text-view {}]))
-    :               (fn [position view _ data]
-    :                 (.setText ^TextView view (str position ". " data)))
-    :               alphabet
-    :               :letters))
-    :
-    : ;; Somewhere in Activity.onCreate()
-    : ... (make-ui [:list-view {:adapter adapter}])
-    :
-    : ;; Now the created ListView displays four items:
-    : ;; 1. alpha
-    : ;; 2. bravo
-    : ;; 3. charlie
-    : ;; 4. delta
-    :
-    : (swap! alphabet update-in :letters conj "echo")
-    :
-    : ;; ListView automatically appended another item: 5. echo
+#+begin_src clojure
+(def alphabet
+  (atom {:type :phonetic
+         :letters ["alpha" "bravo" "charlie" "delta"]}))
+
+(defn make-adapter []
+  (ref-adapter
+   (fn [] (make-ui [:text-view {}]))
+   (fn [position view _ data]
+     (.setText ^TextView view (str position ". " data)))
+   alphabet
+   :letters))
+
+;; Somewhere in Activity.onCreate()
+... (make-ui [:list-view {:adapter (make-adapter)}])
+
+;; Now the created ListView displays four items:
+;; 1. alpha
+;; 2. bravo
+;; 3. charlie
+;; 4. delta
+
+(swap! alphabet update-in :letters conj "echo")
+
+;; ListView automatically appended another item: 5. echo
+#+end_src
