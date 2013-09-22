@@ -13,48 +13,13 @@
 ** neko.action-bar
 
    Provides utilities to modify application's action bar. For
-   detailed see [[https://github.com/alexander-yakushev/neko/wiki/Action-bar][Action bar]] page.
+   detailed information see [[https://github.com/alexander-yakushev/neko/wiki/Action-bar][Action bar]] page.
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.application][neko.application]]
 
-   Contains the tools to create and manipulate Application instances.
-
-*** Defining the application
-
-    You can use =defapplication= macro to provide your app with an
-    Application subclass. The most useful part of it is that allows to
-    run arbitrary start-up code in the =onCreate= method. By default
-    =defappplication= initializes neko dynamic compilation
-    facilities and nREPL server in this method. To use this macro
-    place the following code anywhere in your project:
-
-    : (defapplication your.package.name.Application)
-
-    The actual class name (*Application* in this example, it is the
-    default one) is defined in /AndroidManifest.xml/.
-
-    You can also run arbitrary code in the =onCreate= alongside neko
-    initialization. Here's the example:
-
-    : (defapplication your.package.name.Application
-    :   :on-create (fn [this]
-    :                ...))
-
-    This code will be run only once when your application starts.
-
-    If you want to provide your custom =onCreate= inhibiting the
-    default neko initialization (in 99.9% cases you won't), you can
-    do it the following way:
-
-    : (defappliction your.package.name.Application
-    :   :on-create :later)
-    :
-    : (defn Application-onCreate [this]
-    :   ...)
-
-    Please be careful about using this and don't forget to manually
-    initialize =context= var (see below) or otherwise many neko
-    functions won't work correctly.
+   This namespace is deprecated and will be removed in the next major
+   release. Please use Java if you want to write custom Application
+   class.
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.activity][neko.activity]]
 
@@ -72,6 +37,10 @@
     :                ...))
 
     Other event handlers that you can define in the macro:
+    - on-create-options-menu
+    - on-options-item-selected
+    - on-activity-result
+    - on-new-intent
     - on-start
     - on-restart
     - on-resume
@@ -104,11 +73,13 @@
 
 *** Establishing dynamic scope bindings
 
-    Some neko functions expect =*activity*= dynamic var to be bound.
-    Some others provide both options - either to specify the activity
-    explicitly or take it out of the dynamic scope. =with-activity=
-    macro takes the Activity object and establishes the dynamic
-    binding for the underlying code.
+    Since 3.0.0 Neko tries to move away from dynamic bindings as much
+    as possible. New code doesn't use them, but some old functions
+    expect =*activity*= to be bound. Most of those functions provide
+    both options - either to specify the activity explicitly or take
+    it out of the dynamic scope. =with-activity= macro takes the
+    Activity object and establishes the dynamic binding for the
+    underlying code.
 
     : (with-activity a
     :   (find-view :ok-button))
@@ -128,6 +99,18 @@
     value indicates the requested feature is supported and now
     enabled. This function should be called before
     =set-content-view!=.
+
+*** Fragments
+
+    =simple-fragment= function allows you to create a trivial Fragment
+    object that contains specified view. Takes optional context and a
+    View object or neko.ui tree.
+
+#+begin_src clojure
+(simple-fragment [:linear-layout {:orientation :vertical}
+                  [:text-view {:text "Text"}]
+                  [:button {:text "Button"}]])
+#+end_src
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.compilation][neko.compilation]]
 
