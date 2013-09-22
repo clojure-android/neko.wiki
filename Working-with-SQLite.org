@@ -43,7 +43,7 @@
 
    =:sql-type= is a string to be inserted after the column name in
    CREATE statement. So, for example, a column with String type may
-   have ="text"= or ="text not null"= sql-type.
+   have "text" or "text not null" sql-type.
 
    Example:
 
@@ -62,7 +62,7 @@
 ** Get database
 
    Now that you have a schema you can create a database from it.
-   =get-dabase= function is exactly what you need. It takes two
+   =get-database= function is exactly what you need. It takes two
    arguments - a schema and an access mode (either =:read= or
    =:write=). Inside the function a helper object creates tables if
    they don't exist yet, recreates them if schema's and current
@@ -86,15 +86,15 @@
 
 ** SQL operations
 
-   neko.data.sqlite contains functions to perform INSERT, UPDATE and
+   =neko.data.sqlite= contains functions to perform INSERT, UPDATE and
    SELECT queries.
 
 *** Insert data
 
-    You can use =db-insert= function to INSERT the data into the
-    database. It takes three arguments: a TaggedDatabase, a table
-    name (as stated in schema) and a data map, in which keys are
-    column names and values are actual values to be inserted.
+    You can use =db-insert= function to INSERT data into the database.
+    It takes three arguments: a TaggedDatabase, a table name (as
+    stated in schema) and a data map, which keys are column names and
+    values are actual values to be inserted.
 
     Example:
 
@@ -145,7 +145,7 @@
 #+end_src
 
     You may then use the retrieved Cursor for other Android tasks like
-    put it into CursorAdapter. Though if you want to get the real
+    put it into CursorAdapter. Though if you just want to get all the
     data, you can use =db-query-seq= which after retrieving the cursor
     creates a lazy sequence of real data from it. It has the same
     syntax as =db-query=.
