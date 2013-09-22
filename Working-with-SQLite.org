@@ -1,6 +1,3 @@
-
-* Working with SQLite
-
   Neko brings you a set of tools to interact with SQLite databases
   with *neko.data.sqlite* namespace. It includes functions to create a
   database, execute queries against it, insert and update data and
@@ -50,15 +47,17 @@
 
    Example:
 
-   : (def schema
-   :   (make-schema
-   :    :name "local.db"
-   :    :version 1
-   :    :tables {:employees
-   :             {:columns {:_id         {:type Integer, :sql-type "integer primary key"}
-   :                        :name        {:type String,  :sql-type "text not null"}
-   :                        :vacation    {:type Boolean, :sql-type "boolean"}
-   :                        :certificate {:type Byte,    :sql-type "blob"}}}}))
+#+begin_src clojure
+(def schema
+  (make-schema
+   :name "local.db"
+   :version 1
+   :tables {:employees
+            {:columns {:_id         {:type Integer, :sql-type "integer primary key"}
+                       :name        {:type String,  :sql-type "text not null"}
+                       :vacation    {:type Boolean, :sql-type "boolean"}
+                       :certificate {:type Byte,    :sql-type "blob"}}}}))
+#+end_src
 
 ** Get database
 
@@ -78,10 +77,12 @@
 
    Example:
 
-   : (def db (atom nil))
-   :
-   : ;; Somewhere in the application code
-   : (reset! db (get-database schema :write))
+#+begin_src clojure
+(def db (atom nil))
+
+;; Somewhere in the application code
+(reset! db (get-database schema :write))
+#+end_src
 
 ** SQL operations
 
@@ -97,9 +98,11 @@
 
     Example:
 
-    : (db-insert @db :employees {:name "John Doe"
-    :                            :vacation false
-    :                            :certificate (.getBytes "quick brown fox")})
+#+begin_src clojure
+(db-insert @db :employees {:name "John Doe"
+                           :vacation false
+                           :certificate (.getBytes "quick brown fox")})
+#+end_src
 
 *** Update data
 
@@ -121,10 +124,12 @@
 
     Example:
 
-    : ;; Send employees with IDs 1, 5 and 7 on vacation
-    : (db-update @db :employees
-    :            {:vacation true}
-    :            {:_id [:or 1 5 7]})
+#+begin_src clojure
+;; Send employees with IDs 1, 5 and 7 on vacation
+(db-update @db :employees
+           {:vacation true}
+           {:_id [:or 1 5 7]})
+#+end_src
 
 *** Retrieve data
 
@@ -135,7 +140,9 @@
 
     Example:
 
-    : (db-query @db :employees {:vacation false})
+#+begin_src clojure
+(db-query @db :employees {:vacation false})
+#+end_src
 
     You may then use the retrieved Cursor for other Android tasks like
     put it into CursorAdapter. Though if you want to get the real
@@ -143,6 +150,9 @@
     creates a lazy sequence of real data from it. It has the same
     syntax as =db-query=.
 
-    : (db-query-seq @db :employees {:vacation false})
-    : => ({:_id 5, :name "John Doe", :certificate #<byte[] [B@64dfeb>}
-    :     {:_id 17, :name "Don Joe", :certificate #<byte[] [B@a8c19b>})
+#+begin_src clojure
+(db-query-seq @db :employees {:vacation false})
+
+=> ({:_id 5, :name "John Doe", :certificate #<byte[] [B@64dfeb>}
+    {:_id 17, :name "Don Joe", :certificate #<byte[] [B@a8c19b>})
+#+end_src
