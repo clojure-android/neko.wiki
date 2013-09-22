@@ -28,6 +28,8 @@
 
    And here is how it looks like.
 
+   [[https://raw.github.com/alexander-yakushev/neko/master/doc/images/simple-actionbar.png]]
+
 ** Supported attributes
 
    - =:title, :subtitle= - strings to set title and subtitle of the
@@ -88,3 +90,5 @@
                               [:linear-layout {:orientation :vertical}
                                [:button {:text "Default button"}]])}]]}
 #+end_src
+
+   [[https://raw.github.com/alexander-yakushev/neko/master/doc/images/tabs-actionbar.png]]
