@@ -1,0 +1,90 @@
+
+* Action bar
+
+  Neko provides tools to create Android action bar (UI element that
+  was introduced in Android Honeycomb). Relevant functions can be
+  found in =neko.action-bar= namespace.
+
+** Create simple action bar
+
+   The primary function for making an action bar is
+   =setup-action-bar=. It takes an activity and attribute map to
+   configure the desired look and functionality. You usually want to
+   call this function from activity's onCreate method. For example:
+
+#+begin_src clojure
+(defactivity org.test.neko.MainActivity
+  :def a
+  :on-create
+  (fn [this bundle]
+    ...
+    (on-ui
+     (setup-action-bar
+      a {:title "Custom title"
+         :icon (neko.resource/get-drawable :android/btn-star-big-on)
+         :display-options [:show-home :show-title :home-as-up]
+         :subtitle "Custom subtitle"}))))
+#+end_src
+
+   And here is how it looks like.
+
+** Supported attributes
+
+   - =:title, :subtitle= - strings to set title and subtitle of the
+     action bar;
+   - =:display-options= - parameters to configure how action bar
+     should look like and behave. Can be either a single keyword or a
+     vector of keywords from: =:home-as-up=, =:show-home=,
+     =:show-custom=, =:show-title=, =:use-logo=;
+   - =:icon= - either a Drawable or resource ID;
+   - =:navigation-mode= - can be either =:standard=, =:list= or
+     =:tabs=;
+     =:tabs= - if =:tabs= were selected as navigation mode, this
+     attributes should be a value of tab definitions.
+
+** Action bar tabs
+
+   Creation of tabs can also be done with Clojure data structures using
+   =:tab= widget. It has the following attributes:
+
+   - =:text= - title of the tab, should be a string;
+   - =:tab-listener= - an ActionBar.TabListenerlistener object that
+     reacts to tab-related actions.
+
+   Now, rather than creating listener object manually, you can use
+   =tab-listener= function that takes key-value pairs of
+   =:on-tab-selected=, =:on-tab-unselected= and =:on-tab-reselected=.
+   Each of this functions take two arguments - the tab and the
+   FragmentTransaction object.
+
+#+begin_src clojure
+(setup-action-bar
+ a {...
+    :navigation-mode :tabs
+    :tabs [[:tab {:text "Alpha"
+                  :tab-listener (tab-listener
+                                 :on-tab-selected (fn [tab ft]
+                                                    (toast "alpha")))}]
+           [:tab {:text "Beta"
+                  :tab-listener (tab-listener
+                                 {:on-tab-selected (fn [tab ft]
+                                                     (toast "beta"))})}]]})
+#+end_src
+
+   There is even simpler method if the only thing you want from tabs
+   is to change the underlying fragment being shown. You can provide
+   =:tab-listener= with a fragment and the listener will be
+   automatically created that handles showing/hiding of this
+   fragment. See Fragments for more information on fragment creation.
+
+#+begin_src clojure
+{...
+ :tabs [[:tab {:text "Alpha"
+               :tab-listener (simple-fragment
+                              [:text-view {:text "Default text"
+                                           :text-size [30 :dp]}])}]
+        [:tab {:text "Beta"
+               :tab-listener (simple-fragment
+                              [:linear-layout {:orientation :vertical}
+                               [:button {:text "Default button"}]])}]]}
+#+end_src
