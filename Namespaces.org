@@ -2,13 +2,13 @@
   describing most of the possible usages for each of them. To inspect
   all functions and their documentation see the Marginalia docs.
 
-  /NOTE: This document assumes the reader to be already proficient
-  with the Android platform. Neko doesn't try to completely hide the
-  Java side of the Android, neither it tries to replace the key
-  Android concepts. So even if you want to develop for Android in
-  Clojure, you still need to study how it is developed in Java.
-  Fortunately there are lots of educational materials to get you
-  started./
+  /NOTE: This document assumes the reader to be already proficient/
+  /with the Android platform. Neko doesn't try to completely hide the/
+  /Java side of the Android, neither it tries to replace the key/
+  /Android concepts. So even if you want to develop for Android in/
+  /Clojure, you still need to study how it is developed in Java./
+  /Fortunately there are lots of educational materials to get you/
+  /started./
 
 ** neko.action-bar
 
