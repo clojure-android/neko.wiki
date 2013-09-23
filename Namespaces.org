@@ -409,6 +409,7 @@
                     :content-title "One new message"
                     :content-text "FROM: foo@bar.com"
                     :action [:activity "my.package.VIEW_MAIL"]))
+
 (cancel :new-mail)
 #+end_src
 
@@ -424,14 +425,18 @@
     field using the default convention (dashes and dots are replaced
     by underscores).
 
-    : (= (get-resource :drawable :ic-launcher)
-    :    org.my.app.R$drawable.ic_launcher)
+#+begin_src clojure
+(= (get-resource :drawable :ic-launcher)
+   org.my.app.R$drawable.ic_launcher)
+#+end_src
 
     By default the root application package is used. You can use a
     namespace-qualified keyword to choose another package for R class.
 
-    : (= (get-resource :layout :android/simple-list-item-1)
-    :    android.R$layout/simple_list_item_1)
+#+begin_src clojure
+(= (get-resource :layout :android/simple-list-item-1)
+   android.R$layout/simple_list_item_1)
+#+end_src
 
     Some attributes (such as View's =:text= or ImageView's =:image=
     allow specifying resource keywords directly, without calling
