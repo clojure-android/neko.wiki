@@ -316,7 +316,7 @@
 (::email (.getTag contact-item)) => returns TextView object
 #+end_src
 
-** Ways of extension
+** Extending neko.ui
 
    Neko.ui initially provides a small set of elements a traits. Its
    main goal is to let user create new UI entities and behaviors
