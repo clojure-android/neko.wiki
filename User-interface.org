@@ -455,8 +455,8 @@
 #+end_src
 
      Why do we need to remove anything from the attribute map? If you
-     remember, after all traits are applied the default attribute
-     transformer kicks in that turns all attributes that remained into
+     remember, after all traits are applied, the default attribute
+     transformer kicks in and turns all remaining attributes into
      simple setters. Since a trait already processed its attribute, we
      don't want the default transformer to do this again (besides,
      incorrectly).
