@@ -349,12 +349,14 @@
     functions (=log-d=, =log-e=, =log-i=, =log-v= and =log-w=) in the
     current namespace with the given tag. For example:
 
-    : (ns foo
-    :   (:require neko.log))
-    :
-    : (neko.log/deflog "foo")
-    :
-    : (log-i "Everything is OK")
+#+begin_src clojure
+(ns foo
+  (:require neko.log))
+
+(neko.log/deflog "foo")
+
+(log-i "Everything is OK")
+#+end_src
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.notify][neko.notify]]
 
