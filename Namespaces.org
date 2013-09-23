@@ -366,7 +366,9 @@
 
     To show user a Toast do the following:
 
-    : (toast "My message" :long)
+#+begin_src clojure
+(toast "My message" :long)
+#+end_src
 
     First argument is a message, second is the toast duration (could
     be either =:long= or =:short=).
@@ -400,14 +402,15 @@
     version takes an ID (either integer or keyword) as the first
     argument that allows to =cancel= the notification in future.
 
-    : (fire :new-mail
-    :       (notification :icon R$drawable/ic_launcher
-    :                     :ticker-text "You've got mail"
-    :                     :content-title "One new message"
-    :                     :content-text "FROM: foo@bar.com"
-    :                     :action [:activity "my.package.VIEW_MAIL"]))
-    :
-    : (cancel :new-mail)
+#+begin_src clojure
+(fire :new-mail
+      (notification :icon R$drawable/ic_launcher
+                    :ticker-text "You've got mail"
+                    :content-title "One new message"
+                    :content-text "FROM: foo@bar.com"
+                    :action [:activity "my.package.VIEW_MAIL"]))
+(cancel :new-mail)
+#+end_src
 
 ** neko.resouce
 
