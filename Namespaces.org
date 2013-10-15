@@ -677,8 +677,9 @@
     reference type and updates itself when the reference is updated.
     =ref-adapter= takes three arguments:
 
-    - =create-view-fn= - a function of zero arguments that returns a
-      new View instance that acts as single ListView item;
+    - =create-view-fn= - a function of zero arguments that either
+      returns an UI tree or a new View instance that acts as single
+      ListView item;
     - =update-view-fn= - a function that takes four arguments: item's
       position in the ListView, View instance of the item, parent
       container and the data for the current item. The function should
@@ -709,7 +710,7 @@
 
 (defn make-adapter []
   (ref-adapter
-   (fn [] (make-ui [:text-view {}]))
+   (fn [] [:text-view {}])
    (fn [position view _ data]
      (.setText ^TextView view (str position ". " data)))
    alphabet
@@ -727,4 +728,23 @@
 (swap! alphabet update-in :letters conj "echo")
 
 ;; ListView automatically appended another item: 5. echo
+#+end_src
+
+    Please keep in mind, that if you want to manually create a View
+    instance in create-fn (rather than return a UI tree), you have to
+    call =make-ui-element= with additional parameters instead of
+    =make-ui=. This is important because ListView expects special kind
+    of LayoutParams to be set for the widget. =make-ui-element= takes
+    three obligatory arguments - a context (either an application
+    context or Activity context), UI tree and the options map.
+
+#+begin_src clojure
+(defn make-adapter []
+  (ref-adapter
+   (fn [] (neko.ui/make-ui-element a [:text-view {}]
+                                   {:container-type :abs-listview-layout}))
+   (fn [position view _ data]
+     (.setText ^TextView view (str position ". " data)))
+   alphabet
+   :letters))
 #+end_src
