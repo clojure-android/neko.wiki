@@ -725,7 +725,7 @@
 ;; 3. charlie
 ;; 4. delta
 
-(swap! alphabet update-in :letters conj "echo")
+(swap! alphabet update-in [:letters] conj "echo")
 
 ;; ListView automatically appended another item: 5. echo
 #+end_src
