@@ -15,12 +15,6 @@
    Provides utilities to modify application's action bar. For
    detailed information see [[https://github.com/alexander-yakushev/neko/wiki/Action-bar][Action bar]] page.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.application][neko.application]]
-
-   This namespace is deprecated and will be removed in the next major
-   release. Please use Java if you want to write custom Application
-   class.
-
 ** [[http://alexander-yakushev.github.com/neko/#neko.activity][neko.activity]]
 
    This namespace stores facilities related to the Activity class.
@@ -60,6 +54,15 @@
     In this example inside =onCreate= method the Activity object will
     be bound to =a=. Note that this will happen only if you provided
     the handler for =:on-create=.
+
+    _Please note that =:def= parameter is a debug-only feature. You can_
+    _use it to easily obtain an Activity object from anywhere._
+    _Nevertheless, keeping the constant reference to an activity is_
+    _wrong with regard to memory management (Activity can't be garbage_
+    _collected then). Therefore =:def= will not work in release_
+    _builds. In finished code please use the activity instance_
+    _provided as first argument to methods (=this=) and properly pass_
+    _it to your functions that operate on the Activity._
 
     You can also specify event handlers for your activity like for any
     gen-classed class. =defactivity= macro sets the default prefix to
@@ -245,12 +248,15 @@
 ** [[http://alexander-yakushev.github.com/neko/#neko.init][neko.init]]
 
    Contains functions for neko initialization and setting runtime
-   flags. Functions in this namespace are responsible for neko
+   flags. Functions in this namespace are responsible for Neko
    initialization and starting the nREPL server, and depend on the
    build type of the project (debug or release). The only useful thing
    for you here is =init= which takes application context and some
-   optional arguments. The call of this function is already done after
-   the splash, if you created your project with the latest lein-droid.
+   optional arguments. This function already gets called in the
+   =SplashActivity.java= (if you created the project
+   with *lein-droid*) and by every activity created using
+   =defactivity=. Otherwise you have to call this function manually to
+   ensure Neko is initialized in a proper way.
 
 ** neko.listeners
 
@@ -331,7 +337,7 @@
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.log][neko.log]]
 
-   Contains logging utilities. You can use the following functions
+   Contains logging utilities. You can use the following macros
    directly from this namespace:
 
    - =d= - debug
@@ -340,23 +346,25 @@
    - =v= - verbose
    - =w= - warning
 
-   Each logging function takes a tag, a message and optionally a
-   Throwable instance as arguments.
+   Each logging macro takes variable number of arguments which it
+   concatenates. You can also provide optional keyword arguments -
+   =:exception= and =:tag=. The former, when followed by Exception
+   object, will print its stacktrace. The latter allows you to set the
+   custom tag for the log message (by default the current namespace is
+   used as a tag). Examples:
 
-*** Interning logging functions inside your namespace
+#+BEGIN_SRC clojure
+(require '[neko.log :as log])
 
-    You can also use =deflog= macro to establish five logging
-    functions (=log-d=, =log-e=, =log-i=, =log-v= and =log-w=) in the
-    current namespace with the given tag. For example:
+(neko.log/d "Some log string" {:foo 1, :bar 2})
+(neko.log/i "Logging to custom tag" [1 2 3] :tag "custom")
+(neko.log/e "Something went wrong" [1 2 3] :exception ex)
+#+END_SRC
 
-#+begin_src clojure
-(ns foo
-  (:require neko.log))
-
-(neko.log/deflog "foo")
-
-(log-i "Everything is OK")
-#+end_src
+   You can also omit certain log types from being executed (for
+   example, to drop all debug logs from your release build). In order
+   to do so, you have to specify [[https://github.com/clojure-android/lein-droid/wiki/project.clj-options#ignore-log-priority][:ignore-log-priority]] option in your
+   =project.clj=.
 
 ** [[http://alexander-yakushev.github.com/neko/#neko.notify][neko.notify]]
 
@@ -413,7 +421,7 @@
 (cancel :new-mail)
 #+end_src
 
-** neko.resouce
+** neko.resource
 
    Provides utilities to resolve application resources.
 

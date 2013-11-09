@@ -13,7 +13,7 @@
 - [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekolisteners][neko.listeners]]
 - [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekolog][neko.log]]
 - [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekonotify][neko.notify]]
-- [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekoresouce][neko.resouce]]
+- [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekoresource][neko.resource]]
 - [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekothreading][neko.threading]]
 - [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekoui][neko.ui]]
 - [[https://github.com/alexander-yakushev/neko/wiki/Namespaces#nekouimapping][neko.ui.mapping]]
