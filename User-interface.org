@@ -16,9 +16,9 @@
      disadvantageous because it's a separate language and a separate
      compilation stage. You can't manipulate things written in XML
      from the Java side, and the possibilities for extending the
-     existing behavior of XML config transformation is very limited.
+     existing behavior of XML config transformation are limited.
 
-   On the other hand, neko provides it's own solution to describe user
+   On the other hand, Neko provides it's own solution to describe user
    interface declaratively. Among other advantages it brings similar to Android's
    native approach it is also:
 
@@ -31,8 +31,8 @@
    - *Highly extensible*. Neko provides you all tools to write your own
      elements and attribute transformers.
 
-     This allows neko.ui to be considered a viable replacement for the
-     original UI framework when writing applications in Clojure.
+     This allows =neko.ui= to be considered a viable replacement for
+     the original UI framework when writing applications in Clojure.
      However you can fall back to defining XML layouts any time it
      feels appropriate (for example, if you want to use WYSIWYG GUI
      tools like the one Eclipse provides).
@@ -41,9 +41,9 @@
 
 *** Basics
 
-    Your main tool for creating user interfaces is =make-ui= macro. It
-    takes one argument - the UI tree, which in turn is a vector that
-    has the following syntax:
+    Your main tool for creating user interfaces is =make-ui= function.
+    It takes one argument - the UI tree, which in turn is a vector
+    that has the following syntax:
 
     : [element-type attributes-map & inside-elements]
 
@@ -78,16 +78,17 @@
 
     After that comes an optional number of elements that should go
     inside the current element. This only makes sense for elements
-    that extend the ViewGroup class, so they contain other elements.
+    that extend =ViewGroup= class, so they contain other elements.
     Every sub-element definition is a vector itself and follows the
-    same rules. You can see that vectors for EditText and Button have
-    only two values each inside, since they can't serve as containers
-    to other elements.
+    same rules. You can see that vectors for =EditText= and =Button=
+    have only two values each inside, since they can't serve as
+    containers to other elements.
 
 *** Injecting already created elements into the layout
 
-    =make-ui= expects every element in the UI tree to be a
-    sequence (or nil, then it will simply be ignored).
+    =make-ui= expects every element in the UI tree to be a sequence to
+    be treated as UI definition, or any other object (or nil, then it
+    will simply be ignored).
 
 #+begin_src clojure
 (make-ui (concat [:linear-layout {}]
@@ -96,9 +97,9 @@
                       (range 10))))
 #+end_src
 
-    In this example =make-ui= will evaluate every form until it
-    becomes a vector, so what we'll get is a linear layout with ten
-    buttons, named from "0" to "9".
+    In this example UI tree will first be constructed from 10 buttons
+    that are stuffed inside =:linear-layout= container, and then
+    =make-ui= will generate this layout.
 
     You can also insert an arbitrary, already created View inside
     your UI tree.
@@ -120,7 +121,7 @@
     following way: =:attribute-key attribute-value= becomes
     =(.setAttributeKey obj attribute-value)=. As you can see,
     attribute key is transformed into a setter by removing dashes,
-    turning the string into camelCase and putting "set" at the
+    turning the string into CamelCase and putting "set" at the
     beginning.
 
     If value is also a Clojure keyword, it is perceived as a static
@@ -175,13 +176,32 @@
 (make-ui main-activity [:progress-dialog {:style :spinner}])
 #+end_src
 
-    Passing additional arguments to a constructor can be dove via
+    Passing additional arguments to a constructor can be done via
     =:constructor-args= attribute which takes a list of arguments.
     Note that you have to specify only *additional* arguments as the
     first argument (a context) is provided automatically.
 
 #+begin_src clojure
 (make-ui [:foo {:constructor-args [1 2]}])
+#+end_src
+
+    You also might end up in a situation where you have to construct
+    an element in a completely different way (for example, by using
+    =proxy= or =reify=). For this case you can use
+    =:custom-constructor= attribute which value should be a function
+    that takes a context and any other set of arguments. This way you
+    can combine =:custom-constructor= and =:constructor-args= to
+    create any object you want.
+
+#+begin_src clojure
+(make-ui [:image-view {:custom-constructor
+                       (fn [ctx foo bar]
+                         (proxy [android.widget.ImageView] [ctx]
+                           (onDraw [^Canvas canvas]
+                             ...)
+                           (onTouchEvent [^MotionEvent e]
+                             ...)))
+                       :constructor-args ["foo" 42]}])
 #+end_src
 
 *** Traits
@@ -336,7 +356,7 @@
     - *:inherits* - parent element's name that you want to inherit
       from. Traits, special values and default attributes are
       inherited. It is suggested that you inherit your elements at
-      least from :view to gain the most common traits.
+      least from =:view= to gain the most common traits.
     - *:traits* - a list of traits to be supported by this element.
       You don't have to specify traits that are already inherited from
       the parent element.
