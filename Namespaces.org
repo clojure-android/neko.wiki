@@ -747,9 +747,9 @@
     context or Activity context), UI tree and the options map.
 
 #+begin_src clojure
-(defn make-adapter []
+(defn make-adapter [activity]
   (ref-adapter
-   (fn [] (neko.ui/make-ui-element a [:text-view {}]
+   (fn [] (neko.ui/make-ui-element activity [:text-view {}]
                                    {:container-type :abs-listview-layout}))
    (fn [position view _ data]
      (.setText ^TextView view (str position ". " data)))
