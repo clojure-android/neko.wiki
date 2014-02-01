@@ -157,7 +157,7 @@
      You can view the map of special values for element by calling
      =(neko.doc/describe element-keyword)=.
 
-*** Custom context and constructor arguments
+*** Custom context and constructor
 
     Most elements have a constructor that takes one argument -
     context. This constructor is used by default in neko.ui, and
