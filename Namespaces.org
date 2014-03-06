@@ -55,24 +55,27 @@
     be bound to =a=. Note that this will happen only if you provided
     the handler for =:on-create=.
 
-    _Please note that =:def= parameter is a debug-only feature. You can_
-    _use it to easily obtain an Activity object from anywhere._
-    _Nevertheless, keeping the constant reference to an activity is_
-    _wrong with regard to memory management (Activity can't be garbage_
-    _collected then). Therefore =:def= will not work in release_
-    _builds. In finished code please use the activity instance_
-    _provided as first argument to methods (=this=) and properly pass_
-    _it to your functions that operate on the Activity._
+    Please note that =:def= parameter is a debug-only feature. You can
+    use it to easily obtain an Activity object from anywhere.
+    Nevertheless, keeping the constant reference to an activity is
+    wrong with regard to memory management (Activity can't be garbage
+    collected then). Therefore =:def= will not work in release builds.
+    In finished code please use the activity instance provided as
+    first argument to methods (=this=) and properly pass it to your
+    functions that operate on the Activity.
 
     You can also specify event handlers for your activity like for any
     gen-classed class. =defactivity= macro sets the default prefix to
     be *ActivityName-*.
 
-    : (defactivity your.package.name.FooActivity
-    :   ...)
-    :
-    : (defn FooActivity-onResume [this]
-    :   ...)
+#+BEGIN_SRC clojure
+(defactivity your.package.name.FooActivity
+  ...)
+
+(defn FooActivity-onResume [this]
+  ...)
+#+END_SRC
+
 
 *** Establishing dynamic scope bindings
 
