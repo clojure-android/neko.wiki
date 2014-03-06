@@ -68,13 +68,13 @@
     gen-classed class. =defactivity= macro sets the default prefix to
     be *ActivityName-*.
 
-#+BEGIN_SRC clojure
+    #+begin_src clojure
 (defactivity your.package.name.FooActivity
   ...)
 
 (defn FooActivity-onResume [this]
   ...)
-#+END_SRC
+    #+end_src
 
 
 *** Establishing dynamic scope bindings
