@@ -25,7 +25,7 @@
 
    And here is how it looks like.
 
-   [[https://raw.github.com/alexander-yakushev/neko/master/doc/images/simple-actionbar.png]]
+   [[https://raw.github.com/clojure-android/neko/master/doc/images/simple-actionbar.png]]
 
 ** Supported attributes
 
@@ -90,4 +90,4 @@
                                [:button {:text "Default button"}]])}]]}
 #+end_src
 
-   [[https://raw.github.com/alexander-yakushev/neko/master/doc/images/tabs-actionbar.png]]
+   [[https://raw.github.com/clojure-android/neko/master/doc/images/tabs-actionbar.png]]

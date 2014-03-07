@@ -13,9 +13,9 @@
 ** neko.action-bar
 
    Provides utilities to modify application's action bar. For
-   detailed information see [[https://github.com/alexander-yakushev/neko/wiki/Action-bar][Action bar]] page.
+   detailed information see [[https://github.com/clojure-android/neko/wiki/Action-bar][Action bar]] page.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.activity][neko.activity]]
+** [[http://clojure-android.github.com/neko/#neko.activity][neko.activity]]
 
    This namespace stores facilities related to the Activity class.
 
@@ -118,14 +118,14 @@
                   [:button {:text "Button"}]])
 #+end_src
 
-** [[http://alexander-yakushev.github.com/neko/#neko.compilation][neko.compilation]]
+** [[http://clojure-android.github.com/neko/#neko.compilation][neko.compilation]]
 
    Functions in this namespace are responsible for instantiating the
    dynamic compilation. Unless you are not satisfied with neko's
    default behavior with regard to dynamic compilation, you won't
    probably need to use this namespace.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.context][neko.context]]
+** [[http://clojure-android.github.com/neko/#neko.context][neko.context]]
 
    This namespaces contains utilities to aid in working with a context.
 
@@ -158,7 +158,7 @@
 
     : (inflate-layout R$id/item1)
 
-** [[http://alexander-yakushev.github.com/neko/#neko.data][neko.data]]
+** [[http://clojure-android.github.com/neko/#neko.data][neko.data]]
 
    Provides functions to save and restore the application data
    (Bundle, SharedPreferences) and transfer data across applications
@@ -213,7 +213,7 @@
 
     : (get-arbitrary (like-map prefs) :shark-weights)
 
-** [[http://alexander-yakushev.github.com/neko/#neko.debug][neko.debug]]
+** [[http://clojure-android.github.com/neko/#neko.debug][neko.debug]]
 
    Contains useful tools to be used while developing the application.
 
@@ -240,15 +240,15 @@
     You can get the Throwable object to examine it in more detail by
     calling =ui-e= function.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.dialog.alert][neko.dialog.alert]]
+** [[http://clojure-android.github.com/neko/#neko.dialog.alert][neko.dialog.alert]]
 
    TODO: this namespace will be changed.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.find-view][neko.find-view]]
+** [[http://clojure-android.github.com/neko/#neko.find-view][neko.find-view]]
 
    TODO: not quite integrated yet.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.init][neko.init]]
+** [[http://clojure-android.github.com/neko/#neko.init][neko.init]]
 
    Contains functions for neko initialization and setting runtime
    flags. Functions in this namespace are responsible for Neko
@@ -290,7 +290,7 @@
    :   (on-click (toast (str "View clicked: " view) ;; "view" is implicit
    :                    :long)))
 
-*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.view][neko.listeners.view]]
+*** [[http://clojure-android.github.com/neko/#neko.listeners.view][neko.listeners.view]]
 
     Uility functions and macros for setting listeners corresponding to
     the android.view.View class.
@@ -305,7 +305,7 @@
     - on-long-click
     - on-touch
 
-*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.text-view][neko.listeners.text-view]]
+*** [[http://clojure-android.github.com/neko/#neko.listeners.text-view][neko.listeners.text-view]]
 
     Uility functions and macros for creating listeners corresponding to the
     android.widget.TextView class.
@@ -314,7 +314,7 @@
 
     - on-editor-action
 
-*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.adapter-view][neko.listeners.adapter-view]]
+*** [[http://clojure-android.github.com/neko/#neko.listeners.adapter-view][neko.listeners.adapter-view]]
 
     Uility functions and macros for creating listeners corresponding to the
     android.widget.AdapterView class.
@@ -325,7 +325,7 @@
     - on-item-long-click
     - on-item-selected
 
-*** [[http://alexander-yakushev.github.com/neko/#neko.listeners.dialog][neko.listeners.dialog]]
+*** [[http://clojure-android.github.com/neko/#neko.listeners.dialog][neko.listeners.dialog]]
 
     Uility functions and macros for setting listeners corresponding to the
     android.content DialogInterface interface.
@@ -338,7 +338,7 @@
     - on-key
     - on-multi-choice-click
 
-** [[http://alexander-yakushev.github.com/neko/#neko.log][neko.log]]
+** [[http://clojure-android.github.com/neko/#neko.log][neko.log]]
 
    Contains logging utilities. You can use the following macros
    directly from this namespace:
@@ -366,10 +366,10 @@
 
    You can also omit certain log types from being executed (for
    example, to drop all debug logs from your release build). In order
-   to do so, you have to specify [[https://github.com/clojure-android/lein-droid/wiki/project.clj-options#ignore-log-priority][:ignore-log-priority]] option in your
+   to do so, you have to specify [[https://github.com/clojure-android/lein-droid/wiki/project.clj-options#wiki-ignore-log-priority][:ignore-log-priority]] option in your
    =project.clj=.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.notify][neko.notify]]
+** [[http://clojure-android.github.com/neko/#neko.notify][neko.notify]]
 
    Provides convenient wrappers for Toast and Notification APIs.
 
@@ -503,7 +503,7 @@
  [:image-view {:image #res/drawable :ic-launcher}]]
 #+end_src
 
-** [[http://alexander-yakushev.github.com/neko/#neko.threading][neko.threading]]
+** [[http://clojure-android.github.com/neko/#neko.threading][neko.threading]]
 
    Utilities used to manage multiple threads on Android.
 
@@ -551,10 +551,10 @@
 
     Functional version are available as =post*= and =post-delayed*=.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.ui][neko.ui]]
+** [[http://clojure-android.github.com/neko/#neko.ui][neko.ui]]
 
    Tools for defining and manipulating Android UI elements. See
-   [[https://github.com/alexander-yakushev/neko/wiki/User-interface][User interface]] page for detailed instructions.
+   [[https://github.com/clojure-android/neko/wiki/User-interface][User interface]] page for detailed instructions.
 
    The most important thing here is =make-ui= macro. It allows to
    declaratively define the UI of your application. This macro is
@@ -620,7 +620,7 @@
          :on-click (fn [_] (execute-operation)))
 #+end_src
 
-** [[http://alexander-yakushev.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
+** [[http://clojure-android.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
 
    This namespaces stores the keywords-to-elements mapping and
    provides utilities to define your own elements.
@@ -660,7 +660,7 @@
                :layout-height :wrap})
 #+end_src
 
-** [[http://alexander-yakushev.github.com/neko/#neko.ui.listview][neko.ui.listview]]
+** [[http://clojure-android.github.com/neko/#neko.ui.listview][neko.ui.listview]]
 
    This namespace contains helper functions to manipulate ListViews.
    Currently it has only two functions: =get-checked= and
@@ -678,7 +678,7 @@
    =set-checked!= takes a ListView and a sequence of numbers and sets
    the respective ListView items to be checked.
 
-** [[http://alexander-yakushev.github.com/neko/#neko.ui.adapters][neko.ui.adapters]]
+** [[http://clojure-android.github.com/neko/#neko.ui.adapters][neko.ui.adapters]]
 
    This namespace provides custom adapters for ListView and Spinner.
 
