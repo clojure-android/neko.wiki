@@ -1,13 +1,11 @@
 *Namespaces*
 
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekoaction-bar][neko.action-bar]]
-- [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekoapplication][neko.application]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekoactivity][neko.activity]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekocompilation][neko.compilation]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekocontext][neko.context]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekodata][neko.data]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekodebug][neko.debug]]
-- [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekodialog.alert][neko.dialog.alert]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekofind-view][neko.find-view]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekoinit][neko.init]]
 - [[https://github.com/clojure-android/neko/wiki/Namespaces#wiki-nekolisteners][neko.listeners]]
