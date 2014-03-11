@@ -327,13 +327,13 @@
        Example:
 
 #+begin_src clojure
-(def contact-item [:linear-layout {:id-holder true}
-                   [:linear-layout {:orientation :vertical}
-                    [:text-view {:id ::name}]
-                    [:text-view {:id ::email}]]
-                   [:button {:id ::submit}]])
+(let [contact-item (make-ui [:linear-layout {:id-holder true}
+                             [:linear-layout {:orientation :vertical}
+                              [:text-view {:id ::name}]
+                              [:text-view {:id ::email}]]
+                             [:button {:id ::submit}]])]
+  (::email (.getTag contact-item)) => returns TextView object)
 
-(::email (.getTag contact-item)) => returns TextView object
 #+end_src
 
 ** Extending neko.ui
