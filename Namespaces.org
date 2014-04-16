@@ -280,9 +280,7 @@
                   :text "A button"
                   :on-click (fn [w]
                               (let [edit (find-view (*a) ::myedit)]
-                                (config edit :text "Clicked!")
-                                ...
-                                ))}]
+                                (config edit :text "Clicked!")))}]
         [:edit-text {:id ::myedit}]]))))
 #+END_SRC
 
