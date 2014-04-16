@@ -233,7 +233,7 @@
 
      - *:def*, used by =:view=
 
-       /WARNING: =:def= attribute is deprecated and will be removed in/
+       /WARNING: :def attribute is deprecated and will be removed in/
        /the next major release. Please use [[https://github.com/clojure-android/neko/wiki/Namespaces#nekofind-view][find-view]] instead./
 
        Takes a namespace-qualified symbol provided to =:def=

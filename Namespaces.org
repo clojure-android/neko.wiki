@@ -26,9 +26,11 @@
     =defapplication= this macro takes optional arguments to specify
     different activity events. For example:
 
-    : (defactivity your.package.name.MainActivity
-    :   :on-create (fn [this savedInstanceState]
-    :                ...))
+#+BEGIN_SRC clojure
+ (defactivity your.package.name.MainActivity
+   :on-create (fn [this savedInstanceState]
+                ...))
+#+END_SRC
 
     Other event handlers that you can define in the macro:
     - on-create-options-menu
@@ -52,7 +54,7 @@
     to get the object. For example:
     You can provide a custom alias for activity =:key= option:
 
-    #+BEGIN_SRC clojure
+#+BEGIN_SRC clojure
 (use '[neko.activity :only [defactivity *a]])
 
 (defactivity org.bar.foo.MainActivity
@@ -76,15 +78,15 @@
     instance provided as first argument to methods (=this=) and
     properly pass it to your functions that operate on the Activity.
 
-    /NOTE: As of Neko 3.1 =:def= parameter in =defactivity= is/
+    /NOTE: As of Neko 3.1 :def parameter in defactivity is/
     /deprecated. It will be removed in the next major release. Please/
-    /use =(*a)= instead./
+    /use (*a) instead./
 
     You can also specify event handlers for your activity like for any
     gen-classed class. =defactivity= macro sets the default prefix to
     be *ActivityName-*.
 
-    #+begin_src clojure
+#+begin_src clojure
 (defactivity your.package.name.FooActivity
   ...)
 
