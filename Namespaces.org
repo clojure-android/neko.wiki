@@ -42,27 +42,43 @@
     - on-stop
     - on-destroy
 
-    If =:on-create= option is used, it also binds the Activity object
-    to the var which is the activity class name with the first letter
-    lowercased (so for *MainActivity* the var will be *mainActivity*).
-    You can provide a custom name for it using =:def= option:
+    If =:on-create= option is used, it also internally saves the
+    Activity object so it can be later retrieved via
+    =(neko.activity/*a)=. Calling =(*a)= from a namespace where
+    activity is defined will return its instance.
 
-    : (defactivity your.package.name.MainActivity
-    :   :def a
-    :   :on-create ...)
+    In case you have multiple activities in the same namespace, you
+    can assign unique "keys" to all of them and then call =(*a key)=
+    to get the object. For example:
+    You can provide a custom alias for activity =:key= option:
 
-    In this example inside =onCreate= method the Activity object will
-    be bound to =a=. Note that this will happen only if you provided
-    the handler for =:on-create=.
+    #+BEGIN_SRC clojure
+(use '[neko.activity :only [defactivity *a]])
 
-    Please note that =:def= parameter is a debug-only feature. You can
-    use it to easily obtain an Activity object from anywhere.
-    Nevertheless, keeping the constant reference to an activity is
-    wrong with regard to memory management (Activity can't be garbage
-    collected then). Therefore =:def= will not work in release builds.
-    In finished code please use the activity instance provided as
-    first argument to methods (=this=) and properly pass it to your
-    functions that operate on the Activity.
+(defactivity org.bar.foo.MainActivity
+  :key :main
+  ...)
+
+(defactivity org.bar.foo.OptionsActivity
+  :key :options
+  ...)
+
+(*a :main) ;=> returns MainActivity instance
+(*a :options) ;=> returns OptionsActivity instance
+#+END_SRC
+
+    Of course for it to work the activity should be in focus (you
+    might also get the instance of an activity that was
+    paused/stopped, but Neko does not control the lifetime of
+    activities as it uses WeakHashMap to store the references).
+
+    In finished code intended for the release please use the activity
+    instance provided as first argument to methods (=this=) and
+    properly pass it to your functions that operate on the Activity.
+
+    /NOTE: As of Neko 3.1 =:def= parameter in =defactivity= is/
+    /deprecated. It will be removed in the next major release. Please/
+    /use =(*a)= instead./
 
     You can also specify event handlers for your activity like for any
     gen-classed class. =defactivity= macro sets the default prefix to
@@ -76,30 +92,21 @@
   ...)
     #+end_src
 
-
-*** Establishing dynamic scope bindings
-
-    Since 3.0.0 Neko tries to move away from dynamic bindings as much
-    as possible. New code doesn't use them, but some old functions
-    expect =*activity*= to be bound. Most of those functions provide
-    both options - either to specify the activity explicitly or take
-    it out of the dynamic scope. =with-activity= macro takes the
-    Activity object and establishes the dynamic binding for the
-    underlying code.
-
-    : (with-activity a
-    :   (find-view :ok-button))
-
 *** Other useful functions
 
-    =set-content-view!= operates on either provided or currently bound
-    to =*activity*= Activity instance and sets its content view. The
-    view argument could be either an actual View instance or a layout
-    ID.
+    =set-content-view!= takes an activity and sets its content view to
+    be one of the following:
+
+    - neko.ui tree
+    - View instance
+    - layout ID defined in XML
+
+    If UI tree is provided, =make-ui= will be called upon it
+    automatically.
 
     =request-window-features!= requests the given features for the
-    activity. The features should be keywords such as :no-title
-    or :indeterminate-progress corresponding FEATURE_NO_TITLE and
+    activity. The features should be keywords such as =:no-title= or
+    =:indeterminate-progress= corresponding FEATURE_NO_TITLE and
     FEATURE_INDETERMINATE_PROGRESS, respectively. Returns a sequence
     of boolean values corresponding to each feature, where a true
     value indicates the requested feature is supported and now
@@ -246,7 +253,47 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.find-view][neko.find-view]]
 
-   TODO: not quite integrated yet.
+   This namespace contains two functions: =find-view= and =find-views=
+   that allow to obtain references to child views from a parent view
+   or an activity by view's =:id= attributes. Second function works
+   just the same as the first one but it takes a variable number of
+   view IDs and returns found views in a vector.
+
+   Here is a simple example. Please notice that passing the UI tree
+   directly to =set-content-view!= (without calling =make-ui=
+   manually) is essential for =find-view= to work.
+
+#+BEGIN_SRC clojure
+(ns org.bar.baz
+  (:use [neko.activity :only [defactivity *a set-content-view!]]
+        [neko.find-view :only [find-view find-views]]
+        [neko.threading :only [on-ui]]))
+
+(defactivity org.bar.baz.MainActivity
+  :on-create
+  (fn [this bundle]
+    (on-ui
+     (set-content-view! (*a)
+       [:linear-layout {}
+        [:button {:id ::mybtn
+                  :text "A button"
+                  :on-click (fn [w]
+                              (let [edit (find-view (*a) ::myedit)]
+                                (config! edit :text "Clicked!")
+                                ...
+                                ))}]
+        [:edit-text {:id ::myedit}]]))))
+#+END_SRC
+
+   And =find-views= in this example could be used like this:
+
+#+BEGIN_SRC clojure
+(let [[edit btn] (find-views (*a) ::myedit ::mybtn)]
+  ...
+  )
+#+END_SRC
+
+   For more information on =:id= trait see [[https://github.com/clojure-android/neko/wiki/User-interface#list-of-most-useful-traits][Traits]] section.
 
 ** [[http://clojure-android.github.com/neko/#neko.init][neko.init]]
 

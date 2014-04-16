@@ -233,9 +233,12 @@
 
      - *:def*, used by =:view=
 
-       Takes a namespace-qualified symbol provided to =:def= attribute
-       and binds the object to it. Under the hood it generates a call
-       to =(def _value_ _current-object_)=.
+       /WARNING: =:def= attribute is deprecated and will be removed in/
+       /the next major release. Please use [[https://github.com/clojure-android/neko/wiki/Namespaces#nekofind-view][find-view]] instead./
+
+       Takes a namespace-qualified symbol provided to =:def=
+       attribute and binds the object to it. Under the hood it
+       generates a call to =(def _value_ _current-object_)=.
 
        Example: =[:button {:def `ok-button}]= defines a var
        =ok-button= in the current namespace to store the button
@@ -294,47 +297,22 @@
 
        First of all, this trait sets ID of the widget to the value of
        =:id= attribute (by calling =.setId= method. But its primary
-       goal lies in conjunction with =:id-holder= trait. These two
-       traits are used to imitate a ViewHolder pattern.
+       goal lies in cooperation with =neko.find-view/find-view=
+       function. Together they allow to obtain references to child
+       views from the parent view.
 
-       ViewHolder is usually implemented for quick access to inside
-       elements of the container. Here's the use case: suppose you
-       have a ListView that consists of complex Views (a LinearLayout
-       with a TextView and a button inside). When updating the Views
-       while scrolling you are given a View to reuse and set new
-       values for its internals.
+       You can see an example of how it is used in [[https://github.com/clojure-android/neko/wiki/Namespaces#nekofind-view][neko.find-view]]
+       description.
 
-       How to get subelements (Button and TextView) from a container
-       (LinearLayout)? When using XML layouts you can call
-       =findViewById= method on the top-level container and provide
-       subelement's update. However scanning through XML takes time,
-       which is obviously undesirable. Here's where ViewHolder kicks
-       in. It looks like this: for every top-level container, a
-       special Holder object is created that stores references to the
-       subelement of this container, and this object is saved into
-       container by calling =setTag=. Next time to get the inside
-       elements you only have to call =getTag= which returns the
-       Holder, from where you can get the subelements directly.
+# #+begin_src clojure
+# (let [contact-item (make-ui [:linear-layout {:id-holder true}
+#                              [:linear-layout {:orientation :vertical}
+#                               [:text-view {:id ::name}]
+#                               [:text-view {:id ::email}]]
+#                              [:button {:id ::submit}]])]
+#   (::email (.getTag contact-item)) => returns TextView object)
 
-       In Java world Android developers implement this from scratch
-       every time they need it. That's why it is called a "pattern" in
-       the first place. Neko.ui offers a much easier solution for
-       this. You can set =:id-holder= in the top-level container to
-       =true=, and then set =:id= attribute for the subelements. In
-       the end the container will have a map available via =getTag=
-       which stores the mapping of IDs to elements.
-
-       Example:
-
-#+begin_src clojure
-(let [contact-item (make-ui [:linear-layout {:id-holder true}
-                             [:linear-layout {:orientation :vertical}
-                              [:text-view {:id ::name}]
-                              [:text-view {:id ::email}]]
-                             [:button {:id ::submit}]])]
-  (::email (.getTag contact-item)) => returns TextView object)
-
-#+end_src
+# #+end_src
 
 ** Extending neko.ui
 
