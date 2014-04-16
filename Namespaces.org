@@ -267,7 +267,8 @@
 (ns org.bar.baz
   (:use [neko.activity :only [defactivity *a set-content-view!]]
         [neko.find-view :only [find-view find-views]]
-        [neko.threading :only [on-ui]]))
+        [neko.threading :only [on-ui]]
+        [neko.ui :only [config]]))
 
 (defactivity org.bar.baz.MainActivity
   :on-create
@@ -279,7 +280,7 @@
                   :text "A button"
                   :on-click (fn [w]
                               (let [edit (find-view (*a) ::myedit)]
-                                (config! edit :text "Clicked!")
+                                (config edit :text "Clicked!")
                                 ...
                                 ))}]
         [:edit-text {:id ::myedit}]]))))
