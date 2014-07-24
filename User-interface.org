@@ -411,6 +411,14 @@
       custom update functions for this two maps, your trait body
       should return a map with =:attributes-fn= and/or =:options-fn= values.
 
+      For new widgets to be able to use your trait you should list it in
+      =:traits= as desribed [[https://github.com/clojure-android/neko/wiki/User-interface#defining-new-elements][here]]. If you want to enable the trait for existing
+      widget types, you should call the following code before using them:
+
+#+BEGIN_SRC clojure
+(neko.ui.mapping/add-trait! :trait-kw :widget-kw)
+#+END_SRC
+
 **** Options
 
      So far I didn't tell you what are these "options" and how do they
