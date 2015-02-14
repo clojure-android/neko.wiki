@@ -44,43 +44,34 @@
     - on-stop
     - on-destroy
 
-    If =:on-create= option is used, it also internally saves the
-    Activity object so it can be later retrieved via
-    =(neko.activity/*a)=. Calling =(*a)= from a namespace where
-    activity is defined will return its instance.
+    Another option you can use is =:features=. Followed by a vector of keywords,
+    it will call =(request-window-features!)= on it as the first thing in
+    =:on-create=.
 
-    In case you have multiple activities in the same namespace, you
-    can assign unique "keys" to all of them and then call =(*a key)=
-    to get the object. For example:
-    You can provide a custom alias for activity =:key= option:
+    You can also use special =:key= option to assign a unique keyword to
+    activity. The activity can be later retrieved by that keyword via
+    =(neko.debug/*a keyword)=. You can also simply call =(*a)= from inside the
+    namespace where activity is defined.
+
+    For example:
 
 #+BEGIN_SRC clojure
-(use '[neko.activity :only [defactivity *a]])
+(require '[neko.debug :refer [*a]])
 
 (defactivity org.bar.foo.MainActivity
   :key :main
   ...)
 
-(defactivity org.bar.foo.OptionsActivity
-  :key :options
-  ...)
-
 (*a :main) ;=> returns MainActivity instance
-(*a :options) ;=> returns OptionsActivity instance
+(*a) ;=> returns MainActivity when in the same namespace
 #+END_SRC
 
-    Of course for it to work the activity should be in focus (you
-    might also get the instance of an activity that was
-    paused/stopped, but Neko does not control the lifetime of
-    activities as it uses WeakHashMap to store the references).
-
-    In finished code intended for the release please use the activity
-    instance provided as first argument to methods (=this=) and
-    properly pass it to your functions that operate on the Activity.
-
-    /NOTE: As of Neko 3.1 :def parameter in defactivity is/
-    /deprecated. It will be removed in the next major release. Please/
-    /use (*a) instead./
+    Keep in mind that is a debug-time feature, and you should not leave code
+    that relies on =(*a)= in production. This macro may return a paused/stopped
+    activity which can lead to undefined behavior, or even yield nil. So for the
+    release build use the activity instance provided as first argument to
+    methods (=this=) and properly pass it to your functions that operate on the
+    Activity.
 
     You can also specify event handlers for your activity like for any
     gen-classed class. =defactivity= macro sets the default prefix to
@@ -106,14 +97,14 @@
     If UI tree is provided, =make-ui= will be called upon it
     automatically.
 
-    =request-window-features!= requests the given features for the
-    activity. The features should be keywords such as =:no-title= or
-    =:indeterminate-progress= corresponding FEATURE_NO_TITLE and
-    FEATURE_INDETERMINATE_PROGRESS, respectively. Returns a sequence
-    of boolean values corresponding to each feature, where a true
-    value indicates the requested feature is supported and now
-    enabled. This function should be called before
-    =set-content-view!=.
+    =request-window-features!= requests the given features for the activity. The
+    features should be keywords such as =:no-title= or =:indeterminate-progress=
+    corresponding FEATURE_NO_TITLE and FEATURE_INDETERMINATE_PROGRESS,
+    respectively. Returns a sequence of boolean values corresponding to each
+    feature, where a true value indicates the requested feature is supported and
+    now enabled. This function should be called before =set-content-view!=. You
+    might as well just specify a vector of features in =:features= option in
+    =defactivity=.
 
 *** Fragments
 
@@ -136,36 +127,19 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.context][neko.context]]
 
-   This namespaces contains utilities to aid in working with a context.
-
-*** Storing /context/ instance
-
-    Inside the =onCreate= of the Application its context object is
-    caught and bound to the =context= var. This allows many neko
-    functions to implicitly use it as a singleton rather then require
-    it being passed everywhere.
-
-    You can use this var in your code too instead of getting the
-    application context out of the activity context. Another advantage
-    is that =context= is already type-hinted so you don't need to do
-    it yourself.
+   This namespace used to host a var that stored application instance. Because
+   it was quite unreliable, now this behavior is deprecated and should not be
+   used. You can always get the application context from activity context by
+   calling =(.getApplicationContext this)=. During development, you can get
+   access to activity context via =neko.debug/*a= macro.
 
 *** Getting system services
 
-    Alternatively to calling =.getSystemService= on context instance
-    you can use this macro to get services more conveniently. Please
-    keep in mind, that it is a macro with all its implications. You
-    must provide the keyword argument denoting the service directly to
-    the macro.
+    : (get-service context :alarm)
 
-    : (get-service :alarm)
+    is the same as calling:
 
-*** Inflating layouts
-
-    You can use this function to inflate a layout given the resource
-    ID. It returns an inflated View instance.
-
-    : (inflate-layout R$id/item1)
+    : (.getSystemService context Context/ALARM_SERVICE)
 
 ** [[http://clojure-android.github.com/neko/#neko.data][neko.data]]
 
@@ -222,32 +196,47 @@
 
     : (get-arbitrary (like-map prefs) :shark-weights)
 
+** [[http://clojure-android.github.com/neko/#neko.data.sqlite][neko.data.sqlite]]
+
+   Provides convenient method of working with SQLite databases. See detailed
+   description on the [[https://github.com/clojure-android/neko/wiki/Working-with-SQLite][dedicated page]].
+
 ** [[http://clojure-android.github.com/neko/#neko.debug][neko.debug]]
 
-   Contains useful tools to be used while developing the application.
+   Contains convenience tools to be used while developing the application.
+
+*** Getting activity contexts from REPL
+
+    While developing it can be useful to get hold on activity Context in the
+    REPL, not just inside activity callbacks. =*a= is a macro for that. See
+    [[https://github.com/clojure-android/neko/wiki/Namespaces#nekoactivity][neko.activity]] docs for usage explanation and example.
 
 *** Safely handling UI exceptions
 
     By default the application crashes if the code that was running on
-    the UI thread throws an unhandled exception. This greatly disturbs
+    the UI thread throws an unhandled exception. This greatly reduces
     productivity as you have to rerun your application and re-evaluate
     all new forms. Wrapping the code with =safe-for-ui= macro ensures
     that the missed exception won't be so disastrous.
 
-    =do-ui= uses this macro to wrap its code by default.
-
     : (safe-for-ui (/ 1 0))
 
-    /Warning: do not directly use the functional version available by/
-    /the name =safe-for-ui*= because it will always be compiled/
-    /regardless of the build type./
+    =neko.threading/on-ui= uses this macro to wrap its code by default, so in
+    most cases you can use it instead of =safe-for-ui=.
 
-*** Examining UI exceptions
+    This works only in debug mode, and exceptions will still crash the app in
+    release, so you will be able to normally get crash reports in case of a bug.
 
-    When an exception or error happens in the code wrapped with
-    =safe-for-ui=, you will see a Toast notifying you what happened.
-    You can get the Throwable object to examine it in more detail by
-    calling =ui-e= function.
+    When an exception or error happens in the code wrapped with =safe-for-ui=,
+    you will see a Toast notifying you what happened. You can get the Throwable
+    object to examine it in more detail by calling =ui-e= function.
+
+*** Keeping the screen on in debug builds
+
+    When you develop your application, and observe the changes on the screen,
+    you usually don't want your device to go to sleep. Calling =(keep-screen-on
+    this)= in the beginning of =:on-create= will ensure the screen doesn't dim
+    out in debug build, however in release mode the macro will do nothing.
 
 ** [[http://clojure-android.github.com/neko/#neko.dialog.alert][neko.dialog.alert]]
 
@@ -267,21 +256,21 @@
 
 #+BEGIN_SRC clojure
 (ns org.bar.baz
-  (:use [neko.activity :only [defactivity *a set-content-view!]]
-        [neko.find-view :only [find-view find-views]]
-        [neko.threading :only [on-ui]]
-        [neko.ui :only [config]]))
+  (:require [neko.activity :refer [defactivity set-content-view!]]
+            [neko.find-view :refer [find-view find-views]]
+            [neko.threading :refer [on-ui]]
+            [neko.ui :refer [config]]))
 
 (defactivity org.bar.baz.MainActivity
   :on-create
   (fn [this bundle]
     (on-ui
-     (set-content-view! (*a)
+     (set-content-view! this
        [:linear-layout {}
         [:button {:id ::mybtn
                   :text "A button"
                   :on-click (fn [w]
-                              (let [edit (find-view (*a) ::myedit)]
+                              (let [edit (find-view this ::myedit)]
                                 (config edit :text "Clicked!")))}]
         [:edit-text {:id ::myedit}]]))))
 #+END_SRC
@@ -289,7 +278,7 @@
    And =find-views= in this example could be used like this:
 
 #+BEGIN_SRC clojure
-(let [[edit btn] (find-views (*a) ::myedit ::mybtn)]
+(let [[edit btn] (find-views this ::myedit ::mybtn)]
   ...
   )
 #+END_SRC
@@ -330,13 +319,19 @@
 
    For example, here are two identical declarations:
 
-   : (.setOnClickListener ok-button
-   :   (on-click-call (fn [view]
-   :                    (toast (str "View clicked: " view) :long))))
-   :
-   : (.setOnClickListener ok-button
-   :   (on-click (toast (str "View clicked: " view) ;; "view" is implicit
-   :                    :long)))
+#+BEGIN_SRC clojure
+(.setOnClickListener ok-button
+  (on-click-call (fn [view]
+                   (toast (str "View clicked: " view) :long))))
+
+(.setOnClickListener ok-button
+  (on-click (toast (str "View clicked: " view) ;; "view" is implicit
+                   :long)))
+#+END_SRC
+
+   Many listeners have respective traits that use them, for instance:
+
+   : [:button {:on-click (fn [v] ... )}]
 
 *** [[http://clojure-android.github.com/neko/#neko.listeners.view][neko.listeners.view]]
 
@@ -474,82 +469,26 @@
 
 ** neko.resource
 
-   Provides utilities to resolve application resources.
+*** Import application resources
 
-*** Find any resource
+    Same as in original Android, you can access any resource via Java interop,
+    like =android.R$drawable/ic_menu_add= or =org.my.app.R$string/app_name=. But
+    it is certainly inconvenient to specify full package name for your
+    application resources. To avoid this you can put
+    =(neko.resource/import-all)= call at the beginning of your namespace (under
+    =ns= declaration). This will import all R subclasses, like =R$drawable=,
+    =R$string= etc. so that you can drop the package name when using them.
 
-    =get-resource= macro provides an ability to find any resource by
-    the given resource type and the resource name. Both type and name
-    are denoted by keywords. Keyword name is transformed into a static
-    field using the default convention (dashes and dots are replaced
-    by underscores).
+*** Getting resource in runtime
 
-#+begin_src clojure
-(= (get-resource :drawable :ic-launcher)
-   org.my.app.R$drawable.ic_launcher)
-#+end_src
+    Sometimes you might want to defer resource resolution until runtime. For
+    this you can use =get-resource= function, that takes context instance,
+    resource type keyword and resource name keyword. Resource name keyword can
+    be ns-qualified, which will work like specifying package name for the
+    resource.
 
-    By default the root application package is used. You can use a
-    namespace-qualified keyword to choose another package for R class.
-
-#+begin_src clojure
-(= (get-resource :layout :android/simple-list-item-1)
-   android.R$layout/simple_list_item_1)
-#+end_src
-
-    Some attributes (such as View's =:text= or ImageView's =:image=
-    allow specifying resource keywords directly, without calling
-    get-resource.
-
-#+begin_src clojure
-[:linear-layout {}
- [:text-view {:text :app-name}]
- [:image-view {:image :ic-launcher}]]
-#+end_src
-
-*** Special resource functions
-
-    There are a few shortcut macros for different kinds of resources.
-    They take only name keyword as argument.
-
-    The list includes:
-
-    - =get-id= - same as =(get-resource :id ...)=
-    - =get-layout= - same as =(get-resource :layout ...)=
-    - =get-drawable= - like =(get-resource :drawable ...)=, but
-      returns Drawable object for the given resource keyword
-    - =get-string= - like =(get-resource :string ...)=, but returns
-      string for the given resource keyword. Can also take optional
-      format values to the resource string.
-
-*** Compile-time resource resolution
-
-    The described functions use reflection to go from keywords to
-    integer IDs. In case this becomes a bottle-neck, Neko provides
-    macros that mirror functions above in compile-time. =get-resource=
-    becomes =resolve-resource=, all other functions have =resolve=
-    instead of =get= in them. The difference is in =resolve-drawable=
-    and =resolve-string= macros that return just the resource ID
-    rather than final object.
-
-    Please note, that since =resolve-...= are macros, you have to
-    provide keywords to them directly (i.e. not through a variable).
-
-*** Special compile-time reader syntax
-
-    You can use special data readers for turning keywords into integer
-    IDs in compile-time. They are: =#res/id=, =#res/layout=,
-    =#res/string= and =#res/drawable=. Using these data readers before
-    resource keywords is equivalent to calling resolve macros
-    manually. The benefit of these readers is that you don't have to
-    import anything into your namespace to use them (and also less
-    parentheses).
-
-#+begin_src clojure
-[:linear-layout {}
- [:text-view {:text #res/string :app-name}]
- [:image-view {:image #res/drawable :ic-launcher}]]
-#+end_src
+    : (get-resource :string :app_name) => returns org.my.app.R$string/app_name
+    : (get-resource :drawable :android/ic_menu_add) => returns android.R$drawable/ic_menu_add
 
 ** [[http://clojure-android.github.com/neko/#neko.threading][neko.threading]]
 
@@ -566,16 +505,13 @@
 
     If the current thread is already the UI one, then the code will be
     directly executed.
-    =on-ui= automatically establishes =*activity*= binding for the
-    code being run if this var was bound in the surrounding dynamic
-    scope.
 
-    Code inside =on-ui= is automatically wrapped in try..catch block
-    so if the exception happened on UI thread it won't crash the
+    Code inside =on-ui= is automatically wrapped in =neko.debug/safe-for-ui=, so
+    if the exception happened on UI thread during development it won't crash the
     application.
 
-    You can also use =on-ui*= function which takes a zero-argument
-    function as argument.
+    Functional version =on-ui*= wraps a given nullary function into =(on-ui)=
+    and returns it as a new function (so you have to call it by yourself).
 
     One more useful function is =on-ui-thread?= which tells whether
     the thread it is executed on is the UI one.
@@ -597,8 +533,6 @@
     : (post-delayed ok-button 3000             ;; Wait for 3 seconds
     :               (.setText ok-button "OK"))
 
-    Functional version are available as =post*= and =post-delayed*=.
-
 ** [[http://clojure-android.github.com/neko/#neko.ui][neko.ui]]
 
    Tools for defining and manipulating Android UI elements. See
@@ -607,28 +541,29 @@
    The most important thing here is =make-ui= macro. It allows to
    declaratively define the UI of your application. This macro is
    intended as a replacement for XML-defined user interface. =make-ui=
-   returns a View and its return value should be set as a content view
-   for the acitivity, usually in the activity's =onCreate= method.
+   returns a View. Usually you don't have to call =make-ui= manually as in most
+   places you can pass UI tree directly (in =set-content-view!=, in adapters'
+   =new-view-fn= etc.).
 
 *** Building a UI tree
 
-    =make-ui= takes a UI tree as an argument. The tree is a vector that
-    contains of these elements:
+    =make-ui= takes an activity context and a UI tree as arguments. The tree is
+    a vector that contains of these elements:
 
     - element keyword
     - attribute map
     - & other elements
 
 #+begin_src clojure
-(make-ui [:linear-layout {:layout-height :fill}
-          [:button {:text "A button"
-                    :enabled true}]])
+(make-ui this [:linear-layout {:orientation :vertical}
+               [:button {:text "A button"
+                         :enabled true}]])
 #+end_src
 
     The element keyword represents the element you want to create. Thus
-    =:button= stands for android.widget.Button, =:linear-layout= - for
-    android.widget.LinearLayout and so on. All elements are defined in
-    the *neko.ui.mapping* namespace and new elements can be added.
+    =:button= stands for android.widget.Button, =:linear-layout= --- for
+    android.widget.LinearLayout and so on. All elements are defined in the
+    *neko.ui.mapping* namespace and new elements can be added.
 
 *** Attributes
 
@@ -663,14 +598,14 @@
     optional arguments rather than in one single map.
 
 #+begin_src clojure
-(config! ok-button
-         :text "OK"
-         :on-click (fn [_] (execute-operation)))
+(config ok-button
+        :text "OK"
+        :on-click (fn [_] (execute-operation)))
 #+end_src
 
 ** [[http://clojure-android.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
 
-   This namespaces stores the keywords-to-elements mapping and
+   This namespace stores the keywords-to-elements mapping and
    provides utilities to define your own elements.
 
 *** Define a new element
@@ -679,16 +614,17 @@
     argument it takes is the keyword name of the element. Other
     (optional) arguments:
 
-    - classname - which class the element represents (if any)
-    - traits - the list of traits for this element
-    - attributes - a map of default attributes for this element
-    - values - a map of specific attribute values
-    - inherits - see below.
+    - classname --- which class the element represents (if any)
+    - traits --- the list of traits for this element
+    - attributes --- a map of default attributes for this element
+    - values --- a map of specific attribute values
+    - inherits --- see below
+    - container-type --- see below.
 
 #+begin_src clojure
 (defelement :text-view
   :classname android.widget.TextView
-  :traits [:def :layout-params]
+  :traits [:id :layout-params]
   :attributes {:text :default-text}
   :values {:default-text "I am a textview"})
 #+end_src
@@ -707,6 +643,10 @@
   :attributes {:layout-width :fill
                :layout-height :wrap})
 #+end_src
+
+    If you want to inherit from a container element (like =:linear-layout= or
+    =:relative-layout=) and you don't take control over the attributes they
+    expect (like =:layout-width= or =:layout-above=
 
 ** [[http://clojure-android.github.com/neko/#neko.ui.listview][neko.ui.listview]]
 
@@ -728,7 +668,7 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.ui.adapters][neko.ui.adapters]]
 
-   This namespace provides custom adapters for ListView and Spinner.
+   This namespace provides custom adapters for ListView, GridView etc.
 
 *** ref-adapter
 
@@ -736,15 +676,15 @@
     reference type and updates itself when the reference is updated.
     =ref-adapter= takes three arguments:
 
-    - =create-view-fn= - a function of zero arguments that either
+    - =create-view-fn= --- function of context that either
       returns an UI tree or a new View instance that acts as single
       ListView item;
-    - =update-view-fn= - a function that takes four arguments: item's
+    - =update-view-fn= --- function that takes four arguments: item's
       position in the ListView, View instance of the item, parent
       container and the data for the current item. The function should
       update the View instance with the provided data;
-    - =ref-type= is a ref or an atom that stores data;
-    - =access-fn= (optional) - a function that is called on the
+    - =ref-type= --- a ref or an atom that stores data;
+    - =access-fn= (optional) --- function that is called on the
       dereferenced =ref-type= to get the list that should be displayed
       by ListView. By default =identity= function is used.
 
@@ -769,14 +709,16 @@
 
 (defn make-adapter []
   (ref-adapter
-   (fn [] [:text-view {}])
+   (fn [_] [:linear-layout {}
+           [:text-view {:id ::caption-tv}])
    (fn [position view _ data]
-     (.setText ^TextView view (str position ". " data)))
+     (let [tv (find-view view ::caption-tv)]
+       (config tv :text (str position ". " ))))
    alphabet
    :letters))
 
 ;; Somewhere in Activity.onCreate()
-... (make-ui [:list-view {:adapter (make-adapter)}])
+... (set-content-view! this [:list-view {:adapter (make-adapter)}])
 
 ;; Now the created ListView displays four items:
 ;; 1. alpha
@@ -807,3 +749,48 @@
    alphabet
    :letters))
 #+end_src
+
+*** cursor-adapter
+
+    =cursor-adapter= creates a special CursorAdapter instance that synergizes
+    with =neko.data.sqlite= namespace.
+
+    It takes the following arguments:
+
+    - =context= --- activity Context instance
+    - =create-view-fn= --- function of context that either returns an UI tree or
+      a new View instance that acts as single ListView item
+    - =update-view-fn= --- function that takes three arguments: View to be
+      updated, cursor and the already extract data map for the current item. The
+      function should update the View instance with the provided data.
+    - =cursor-or-cursor-fn= --- this can be either cursor object returned by
+      =neko.data.sqlite/query=, or a nullary function that returns such cursor
+      when called.
+
+    Unlike ref-adapter, you have to update cursor-adapter manually by using
+    =update-cursor= function. It takes single argument --- the adapter --- if
+    the latter was created with =cursor-fn=, or adapter and new cursor if the
+    adapter was created by passing a cursor.
+
+#+BEGIN_SRC clojure
+(defn get-my-cursor [options]
+  (neko.data.sqlite/query ... options ...))
+
+(defn make-adapter [activity-context]
+  (neko.ui.adapters/cursor-adapter
+   activity-context
+   (fn [_] [:linear-layout {}
+            [:text-view {:id ::caption-tv}]])
+   (fn [view _ data]
+     (let [tv (find-view view ::caption-tv)]
+       (config tv :text (str position ". " ))))
+   (fn [] (get-my-cursor (options-from-somewhere))))) ;; We passed cursor-fn
+
+;; Somewhere in Activity.onCreate()
+... (set-content-view! this [:list-view {:id ::my-lv
+                                         :adapter (make-adapter this)}])
+
+;; Somewhere in a place you want to update ListView
+(let [^ListView lv (find-view activity-context ::my-lv)]
+   (neko.ui.adapters/update-cursor (.getAdapter lv))) ;; So we call update-cursor with 1 argument
+#+END_SRC

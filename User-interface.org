@@ -91,10 +91,10 @@
     will simply be ignored).
 
 #+begin_src clojure
-(make-ui (concat [:linear-layout {}]
-                 (map (fn [i]
-                        [:button {:text (str i)}])
-                      (range 10))))
+(make-ui context (concat [:linear-layout {}]
+                         (map (fn [i]
+                                [:button {:text (str i)}])
+                              (range 10))))
 #+end_src
 
     In this example UI tree will first be constructed from 10 buttons
@@ -107,14 +107,14 @@
 #+begin_src clojure
 (let [cancel-button (Button. context)]
   (.setText cancel-button "Cancel")
-  (make-ui [:linear-layout {}
-            [:button {:text "OK"}]
-            cancel-button]))
+  (make-ui context [:linear-layout {}
+                    [:button {:text "OK"}]
+                    cancel-button]))
 #+end_src
 
 *** Attributes
 
-    Many properties for Android UI elements follows a convention of
+    Many properties for Android UI elements follow a convention of
     having a separate dedicated setter. This allows us to omit
     explicit description of most attributes for every element. By
     default, attribute definition is transformed to code in the
@@ -163,26 +163,15 @@
     context. This constructor is used by default in neko.ui, and
     application context is passed to it as an argument.
 
-    However some elements doesn't have this type of constructor, or
-    require you to provide some values that you can't later set with a
-    setter. Also there are elements that require a richer Context
-    object (like Activity or Service). The latter issue can be solved
-    by using a two-arguments version of =make-ui= that takes a context
-    object as its first argument. Example:
+    However some elements doesn't have this type of constructor, or require you
+    to provide some values that you can't later set with a setter. Passing
+    additional arguments to a constructor can be done via =:constructor-args=
+    attribute which takes a list of arguments. Note that you have to specify
+    only *additional* arguments as the first argument (a context) is provided
+    automatically.
 
 #+begin_src clojure
-;; main-activity is an Activity object
-
-(make-ui main-activity [:progress-dialog {:style :spinner}])
-#+end_src
-
-    Passing additional arguments to a constructor can be done via
-    =:constructor-args= attribute which takes a list of arguments.
-    Note that you have to specify only *additional* arguments as the
-    first argument (a context) is provided automatically.
-
-#+begin_src clojure
-(make-ui [:foo {:constructor-args [1 2]}])
+(make-ui context [:foo {:constructor-args [1 2]}])
 #+end_src
 
     You also might end up in a situation where you have to construct
@@ -211,11 +200,10 @@
     simultaneously. You might even want to introduce some special
     behavior via attributes that isn't possible with setters.
 
-    To be able to do such things neko.ui has a concept of traits.
-    A trait is a special function that takes element's attributes map,
-    takes the attributes it should work on and generate Clojure code
-    from them. Each element has its own list of traits, and also it
-    inherits its parent traits.
+    To be able to do such things neko.ui has a concept of traits. A trait is a
+    special function that accepts element's attributes map, takes out the
+    attributes it should work on and generates Clojure code from them. Each
+    element has its own list of traits, and also it inherits its parent traits.
 
     =describe= when called on the element keyword prints all traits
     for this element with the detailed description. You can also call
@@ -231,44 +219,6 @@
      means, that every element that inherits from =:view= also gets
      this trait.
 
-     - *:def*, used by =:view=
-
-       /WARNING: :def attribute is deprecated and will be removed in/
-       /the next major release. Please use [[https://github.com/clojure-android/neko/wiki/Namespaces#nekofind-view][find-view]] instead./
-
-       Takes a namespace-qualified symbol provided to =:def=
-       attribute and binds the object to it. Under the hood it
-       generates a call to =(def _value_ _current-object_)=.
-
-       Example: =[:button {:def `ok-button}]= defines a var
-       =ok-button= in the current namespace to store the button
-       object.
-
-       Note though that before the =make-ui= is executed, =ok-button=
-       is not known to the rest of the code. This will lead to
-       compilation errors during AOT-compilation. To avoid this,
-       =declare= all vars with necessary type hints at the beginning
-       of the namespace.
-
-#+begin_src clojure
-(declare ^android.widget.Button ok-button)
-
-(defn get-text [] (.getText ok-button))  ;; No reflection!
-
-...
-(make-ui [:button {:def `ok-button ....
-#+end_src
-
-     - *:text*, used by =:button=, =:edit-text=, =:text-view=.
-
-       Sets the element's text to a string, integer ID or a keyword
-       representing the string resource provided to =:text= attribute.
-
-       This only differs from the default =.setText= setter because it
-       resolves the string resource if keyword is provided as a value.
-
-       Example: =[:button {:text :app-name}]=.
-
      - *:layout-params*, used by =:view-group=.
 
        Operates on the vast number of attributes: =:layout-height=,
@@ -279,10 +229,9 @@
        RelativeLayout. Creates an appropriate LayoutParams object
        based on these attributes and the type of the container.
 
-       Values for =:layout-height= and =:layout-width= can have two
-       special ones: =:fill= and =:wrap= which correspond to
-       FILL_PARENT and WRAP_CONTENT respectively. If not provided
-       =:wrap= is used by default.
+       Options =:layout-height= and =:layout-width= can have two special values:
+       =:fill= and =:wrap= which correspond to FILL_PARENT and WRAP_CONTENT
+       respectively. If not provided =:wrap= is used by default.
 
        Example:
 
@@ -304,15 +253,24 @@
        You can see an example of how it is used in [[https://github.com/clojure-android/neko/wiki/Namespaces#nekofind-view][neko.find-view]]
        description.
 
-# #+begin_src clojure
-# (let [contact-item (make-ui [:linear-layout {:id-holder true}
-#                              [:linear-layout {:orientation :vertical}
-#                               [:text-view {:id ::name}]
-#                               [:text-view {:id ::email}]]
-#                              [:button {:id ::submit}]])]
-#   (::email (.getTag contact-item)) => returns TextView object)
+#+begin_src clojure
+(let [contact-item (make-ui context [:linear-layout {:id-holder true}
+                                     [:linear-layout {:orientation :vertical}
+                                      [:text-view {:id ::name}]
+                                      [:text-view {:id ::email}]]
+                                     [:button {:id ::submit}]])]
+  (find-view contact-item ::email) => returns TextView object)
+#+end_src
 
-# #+end_src
+     - various listeners
+
+       Most functions in =neko.listeners.*= have respective traits. For example,
+       =:on-click= attribute takes a function and wraps it into =on-click-call=
+       automatically.
+
+#+BEGIN_SRC clojure
+[:button {:on-click (fn [_] (toast this "Clicked!"))}]
+#+END_SRC
 
 ** Extending neko.ui
 
@@ -348,10 +306,10 @@
 (defelement  :image-view
   :classname android.widget.ImageView
   :inherits  :view
-  :traits    [:specific-image-trait :some-more-trait]
+  :traits    [:specific-image-trait :another-trait]
   :values    {:fit-xy ImageView$ScaleType/FIT_XY
               :matrix ImageView$ScaleType/MATRIX}
-  attributes {:image-resource android.R$sym_def_app_icon})
+  :attributes {:image-resource android.R$drawable/sym_def_app_icon})
 #+end_src
 
     Here we define an element called =:image-view= which represents an
@@ -385,34 +343,33 @@
     - *param-map* (optional argument) is a function that takes a map
       with certain trait parameters. The following parameters are
       supported:
-      + =:attributes= - should be a vector of keywords that denote
-        attributes, which trait is applied to. By default, trait is
-        looking for the attribute with the same name as itself. Hence,
-        trait named =:text= will be only applied if element's
-        attribute map contains =:text= attribute. But if a trait
-        operates on more than one attribute, this parameter allows to
-        specify it. Also this parameter is used to determine which
-        attributes should be removed from the map after trait finishes.
-      + =:applies?= - if you need even more complex method to
-        determine whether trait should be applied to the given widget
-        and attributes, you can put it into this parameter. This
-        should be an expression that returns a boolean value. The
-        expression can use all variables from *args-vector*.
-    - *args-vector* is a binding vector for the trait function.
-      Remember that trait functions take widget, attributes map and
-      options map, but it's up to you how to destructure it.
+      + =:attributes= --- a vector of keywords that denote attributes which
+        trait is applied to. By default, trait is looking for the attribute with
+        the same name as itself. Hence, the trait named =:text= will be only
+        applied if element's attribute map contains =:text= attribute. But if a
+        trait operates on more than one attribute, this parameter allows to
+        specify it. Also this parameter is used to determine which attributes
+        should be removed from the map after trait finishes its job.
+      + =:applies?= --- if you need even more complex method to determine
+        whether trait should be applied to the given widget and attributes, you
+        can put it into this parameter. This should be an expression that
+        returns a boolean value. The expression can use all variables from
+        *args-vector*.
+    - *args-vector* is a binding vector for the trait function. Remember that a
+      trait functions take a widget, an attributes map and an options map, but
+      it's up to you how to destructure it.
     - *body* is the main part of the trait. It operates on passed UI
       widget based on attributes' values.
 
-      Usually trait's body doesn't have to return anything. Also you
-      might want to change what happens to the attribute map after
-      the trait finishes (by default, the used attributes are
-      dissoc'ed from it). Same for options map. To provide your
-      custom update functions for this two maps, your trait body
-      should return a map with =:attributes-fn= and/or =:options-fn= values.
+      Usually trait's body doesn't have to return anything. But occasionally you
+      might want to change what happens to the attribute map after the trait
+      finishes (by default, the used attributes are dissoc'ed from it). Same for
+      options map. To provide your custom update functions for these two maps,
+      your trait body should return a map with =:attributes-fn= and/or
+      =:options-fn= values.
 
       For new widgets to be able to use your trait you should list it in
-      =:traits= as desribed [[https://github.com/clojure-android/neko/wiki/User-interface#defining-new-elements][here]]. If you want to enable the trait for existing
+      =:traits= as desribed [[https://github.com/clojure-android/neko/wiki/User-interface#defining-new-elements][here]]. If you want to enable new trait for existing
       widget types, you should call the following code before using them:
 
 #+BEGIN_SRC clojure
@@ -430,17 +387,15 @@
      some container element (the one that contains other elements,
      like a LinearLayout) can put some values on the options map.
      These values will become visible for all traits that are called
-     on the inside elements of the container. These traits can use
-     these values to generate code, and modify the options map
+     on the inside elements of the container. These internal traits can use
+     options values to implement custom behavior, and modify the options map
      themselves for their own subelements.
 
      =:id-holder= and =:id= traits are an example of options usage. If
-     =:id-holder= attribute is true for some container, the respective
-     trait puts this container's object symbol on the options map.
-     Later the =:id= trait (which is called on elements with this
-     attribute) will take the container symbol from options map and
-     generate the code that puts current's element reference to the
-     container's tag.
+     =:id-holder= attribute is true for some container, the respective trait
+     puts this container's object on the options map. Later the =:id= trait
+     (which is called on elements with this attribute) will take the container
+     from options map and the child element to the container's tag.
 
      By default (if =:options-fn= is not specified in the return value
      of codegen-fn) options map is not changed as a result of trait's
@@ -456,8 +411,8 @@
 #+begin_src clojure
 (deftrait :foo
   "You may put docs here"
-  [wdg attrs opts]
-  (.setFooBar wdg (:foo attrs)))
+  [wdg attributes options]
+  (.setFooBar wdg (:foo attributes)))
 #+end_src
 
      Why do we need to remove anything from the attribute map? If you
@@ -475,6 +430,8 @@
 
 #+begin_src clojure
 (deftrait :foobar
+  ":foobar trait consumes :foo and :bar attributes, and only if
+both of them are present"
   {:attributes [:foo :bar]
    :applies? (every #{:foo :bar} attrs)} ;; Trait will only apply if
                                          ;; both attributes are present

@@ -4,14 +4,9 @@
   seamlessly convert received results into Clojure's data types and
   structures.
 
-  Tools provided are really subpar to mature SQL wrappers like
-  clojure.java.jdbc or Korma. Currently they are very limited in their
-  capabilities (for example, you can use only one table in SELECT). In
-  future they should be either extended, or some compatibility work
-  should be done to leverage existing SQL wrappers.
-
-  /Please keep in mind that this feature is in its alpha stage and may
-  be changing a lot until the release./
+  Tools provided are really subpar to mature SQL wrappers like clojure.java.jdbc
+  or Korma. They are quite limited in their capabilities, on the other hand you
+  don't have to pay for big libraries with your app loading time.
 
 ** Define a schema
 
@@ -31,19 +26,10 @@
      keywords, and values are also maps;
    - each table map should contain a =:columns= value which should
      also be a map;
-   - in a columns map keys are column names presented as keywords, and
-     values are once again maps;
-   - each column value should have =:type= value of the following:
-     =Integer=, =Double=, =String=, =Boolean=, =Byte=; and a
-     =:sql-type= string value that will be used when creating the
-     table.
-
-   Note that =Byte= type actually means =byte[]=, which is respective
-   to SQLite's Blob type.
-
-   =:sql-type= is a string to be inserted after the column name in
-   CREATE statement. So, for example, a column with String type may
-   have "text" or "text not null" sql-type.
+   - in a columns map keys are column names presented as keywords, and values
+     are strings that define SQLite column types to be inserted in CREATE
+     statement. For example, a column for textual data can have "text" or "text
+     not null" sql-type.
 
    Example:
 
@@ -53,35 +39,48 @@
    :name "local.db"
    :version 1
    :tables {:employees
-            {:columns {:_id         {:type Integer, :sql-type "integer primary key"}
-                       :name        {:type String,  :sql-type "text not null"}
-                       :vacation    {:type Boolean, :sql-type "boolean"}
-                       :certificate {:type Byte,    :sql-type "blob"}}}}))
+            {:columns {:_id         "integer primary key"
+                       :name        "text not null"
+                       :vacation    "boolean"
+                       :certificate "blob"}}}))
 #+end_src
 
 ** Get database
 
-   Now that you have a schema you can create a database from it.
-   =get-database= function is exactly what you need. It takes two
-   arguments - a schema and an access mode (either =:read= or
-   =:write=). Inside the function a helper object creates tables if
-   they don't exist yet, recreates them if schema's and current
-   database's versions mismatch, and returns a *TaggedDatabase*
-   instance.
+   Now that you have a schema you can create a database from it. But first you
+   need to make a helper. Calling =(create-helper context schema)= gives you an
+   object that can be used to access the database. Most of the time it is
+   necessary to make the helper a singleton, because accessing the database
+   object obtained from multiple helpers can lead to race conditions. Inside the
+   helper creates tables if they don't exist yet and recreates them if schema's
+   and current database's versions mismatch.
 
-   TaggedDatabase is actually an object that keeps SQLiteDatabase
-   instance and a schema. You can get the former by addressing =.db=
-   field and the latter - with =.schema= field. You'll only need to do
-   this when executing Java code directly since all neko.data.sqlite
-   functions work with TaggedDatabase as argument.
+   =get-database= is a function to get the database. First argument to it is a
+   helper, the second is access mode (either =:read= or =:write=, you can just
+   always use =:write=). The returned value is TaggedDatabase instance.
+   TaggedDatabase is an object that keeps SQLiteDatabase instance and a schema.
+   You can get the former by addressing =.db= field and the latter from
+   =.schema= field. Although you'll only need to do this when executing Java
+   code directly since all neko.data.sqlite functions work with TaggedDatabase
+   as argument.
+
+   It is usually better to save the reference to a helper object rather than to
+   the database object, and reopen database each time on demand.
 
    Example:
 
 #+begin_src clojure
-(def db (atom nil))
+(require '[neko.data.sqlite :as db])
 
-;; Somewhere in the application code
-(reset! db (get-database schema :write))
+;; Make a function that returns the same helper instance.
+(def get-db-helper
+  (memoize
+    (fn [^Context context]
+      (db/create-helper (.getApplicationContext context)
+                        db-schema))))
+
+;; Somewhere in the application code, `this` is Activity instance
+(db/get-database (get-db-helper this) :write)
 #+end_src
 
 ** SQL operations
@@ -91,7 +90,7 @@
 
 *** Insert data
 
-    You can use =db-insert= function to INSERT data into the database.
+    You can use =insert= function to INSERT data into the database.
     It takes three arguments: a TaggedDatabase, a table name (as
     stated in schema) and a data map, which keys are column names and
     values are actual values to be inserted.
@@ -99,60 +98,124 @@
     Example:
 
 #+begin_src clojure
-(db-insert @db :employees {:name "John Doe"
-                           :vacation false
-                           :certificate (.getBytes "quick brown fox")})
+(db/insert db :employees {:name "Shelley Levene"
+                          :vacation false
+                          :certificate (.getBytes "quick brown fox")})
 #+end_src
 
 *** Update data
 
-    =db-update= function is used to run UPDATE queries against the
+    =update= function is used to run UPDATE queries against the
     database. It takes four arguments: a TaggedDatabase, a table name,
     data-map (same as in INSERT) and a WHERE clause. WHERE clause
     could be a simple SQL string or a map as well where key-value
     pairs are treated as comparison operations.
 
-    For example, ={:_id 1, :vacation false}= turns into =WHERE _id
-    = 1 AND vacation = false=.
+    For example, ={:_id 1, :vacation false}= turns into "WHERE _id
+    = 1 AND vacation = false".
 
     You can also use a vector as WHERE clause value that has the
     following form: =[op-keyword & values]=. Op-keyword will be
     transformed into a string and interpose the values.
 
     For instance, ={:_id [:or 1 2], :name "John Doe"}= turns into
-    =WHERE (_id = 1 OR _id = 2) AND name = 'John';=.
+    "WHERE (_id = 1 OR _id = 2) AND name = 'John';".
 
     Example:
 
 #+begin_src clojure
 ;; Send employees with IDs 1, 5 and 7 on vacation
-(db-update @db :employees
+(db/update db :employees
            {:vacation true}
            {:_id [:or 1 5 7]})
 #+end_src
 
 *** Retrieve data
 
-    A function called =db-query= allows you to execute a SELECT query
-    and get the result in a Cursor object (the same behavior as
-    =.query= method shows). It takes a TaggedDatabase, a table-name
-    and a where clause (same as in =db-update=).
+    =query= executes a SELECT query and gets the result in a TaggedCursor object
+    (the same behavior as =.query= method shows). It takes a TaggedDatabase, a
+    table-name and a where clause (same as in =db-update=). The returned cursor
+    can be then consumed by [[https://github.com/clojure-android/neko/wiki/Namespaces#cursor-adapter][cursor-adapter]] or by anything else in Android that
+    expects a Cursor.
 
     Example:
 
 #+begin_src clojure
-(db-query @db :employees {:vacation false})
+(db/query db :employees {:vacation false})
 #+end_src
 
-    You may then use the retrieved Cursor for other Android tasks like
-    put it into CursorAdapter. Though if you just want to get all the
-    data, you can use =db-query-seq= which after retrieving the cursor
-    creates a lazy sequence of real data from it. It has the same
-    syntax as =db-query=.
+    If you want to get all the data in EDN form, you can use =query-seq= which
+    after retrieving the cursor consumes it and puts data on the lazy syntax.
+    =query-seq= has the same syntax as =db-query=.
 
 #+begin_src clojure
-(db-query-seq @db :employees {:vacation false})
+(db/query-seq db :employees {:vacation false})
 
-=> ({:_id 5, :name "John Doe", :vacation false, :certificate #<byte[] [B@64dfeb>}
-    {:_id 17, :name "Don Joe", :vacation false, :certificate #<byte[] [B@a8c19b>})
+=> ({:_id 5, :name "Dave Moss", :vacation false, :certificate #<byte[] [B@64dfeb>}
+    {:_id 17, :name "Ricky Roma", :vacation false, :certificate #<byte[] [B@a8c19b>})
 #+end_src
+
+    You can also pass optional =select= argument to filter only necessary
+    columns.
+
+#+begin_src clojure
+(db/query-seq db [:name :vacation] :employees {:vacation false})
+
+=> ({:name "Dave Moss", :vacation false}
+    {:name "Ricky Roma", :vacation false})
+#+end_src
+
+*** Querying multiple tables
+
+    In case you need to join multiple tables in a single query, you should do
+    the following:
+
+    - Specify a vector of table names for =from= argument.
+    - When writing column names (either in =select= or =where= clause) add table
+      names as keyword namespaces.
+
+    Keep in mind that column names in returned data will be qualified too.
+
+#+begin_src clojure
+;; For all employees not on vacation get their bosses.
+(db/query-seq db [:employees/name :bosses/name]
+              [:employees :bosses]
+              {:employees/vacation false})
+
+=> ({:employees/name "Dave Moss", :bosses/name "Mr. Williamson"}
+    {:employees/name "Ricky Roma", :bosses/name "Blake"})
+#+end_src
+
+    Specifying a vector of table names will unite them with simple comma (INNER
+    JOIN). If you need more complex join strategy, you can replace the vector
+    with a SQL statement string. Same goes for =where= clause: in case Neko's
+    capabilities are insufficient you can fall back to writing the clause
+    manually.
+
+*** Querying for a scalar value
+
+    Sometimes you want to get a single value of the database. It can be either a
+    specific cell of a table, or some computed aggregated value. =query-scalar=
+    takes a database, a column name (or a vector where first element is a string
+    aggregate function and the second is a column name), table name and where
+    clause.
+
+#+BEGIN_SRC clojure
+(db/query-scalar db :name :employees {:_id 17})
+=> "Ricky Roma"
+
+(db/query-scalar db ["count" :_id] :employees nil)
+=> 6
+#+END_SRC
+
+*** Executing batch operations
+
+    In case you have to perform a large quantity of INSERT or UPDATE statements,
+    it will happen quicker if group them into a single transaction. =transact=
+    macro takes a database and the code to be executed in transaction bounds.
+
+#+BEGIN_SRC clojure
+(db/transact db
+  (doseq [employee (get-employees-from-server)]
+    (db/insert db :employees employee)))
+#+END_SRC
