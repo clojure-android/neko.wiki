@@ -421,11 +421,12 @@
     To show user a Toast do the following:
 
 #+begin_src clojure
-(toast "My message" :long)
+(toast context "My message" :long)
 #+end_src
 
-    First argument is a message, second is the toast duration (could
-    be either =:long= or =:short=).
+    First argument is any Context object, second is a message, third is toast
+    duration (could be either =:long= or =:short=). Duration argument can be
+    omitted.
 
     Note that unlike in Java API =toast= function creates a toast and
     immediately shows it. If for some reason you need to create a
@@ -538,8 +539,8 @@
    Tools for defining and manipulating Android UI elements. See
    [[https://github.com/clojure-android/neko/wiki/User-interface][User interface]] page for detailed instructions.
 
-   The most important thing here is =make-ui= macro. It allows to
-   declaratively define the UI of your application. This macro is
+   The most important thing here is =make-ui= function. It allows to
+   declaratively define the UI of your application. This function is
    intended as a replacement for XML-defined user interface. =make-ui=
    returns a View. Usually you don't have to call =make-ui= manually as in most
    places you can pass UI tree directly (in =set-content-view!=, in adapters'

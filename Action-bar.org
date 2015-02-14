@@ -18,7 +18,7 @@
     (on-ui
      (setup-action-bar
       a {:title "Custom title"
-         :icon (neko.resource/get-drawable :android/btn-star-big-on)
+         :icon android.R$drawable/btn_star_big_on
          :display-options [:show-home :show-title :home-as-up]
          :subtitle "Custom subtitle"}))))
 #+end_src
@@ -64,11 +64,11 @@
            [:tab {:text "Alpha"
                   :tab-listener (tab-listener
                                  :on-tab-selected (fn [tab ft]
-                                                    (toast "alpha")))}]
+                                                    (toast a "alpha")))}]
            [:tab {:text "Beta"
                   :tab-listener (tab-listener
                                  :on-tab-selected (fn [tab ft]
-                                                     (toast "beta")))}]]})
+                                                     (toast a "beta")))}]]})
 #+end_src
 
    There is even simpler method if the only thing you want from tabs
