@@ -762,8 +762,8 @@
     - =create-view-fn= --- function of context that either returns an UI tree or
       a new View instance that acts as single ListView item
     - =update-view-fn= --- function that takes three arguments: View to be
-      updated, cursor and the already extract data map for the current item. The
-      function should update the View instance with the provided data.
+      updated, cursor and the already extracted data map for the current item.
+      The function should update the View instance with the provided data.
     - =cursor-or-cursor-fn= --- this can be either cursor object returned by
       =neko.data.sqlite/query=, or a nullary function that returns such cursor
       when called.
@@ -784,7 +784,7 @@
             [:text-view {:id ::caption-tv}]])
    (fn [view _ data]
      (let [tv (find-view view ::caption-tv)]
-       (config tv :text (str position ". " ))))
+       (config tv :text (:first-name data))))
    (fn [] (get-my-cursor (options-from-somewhere))))) ;; We passed cursor-fn
 
 ;; Somewhere in Activity.onCreate()
