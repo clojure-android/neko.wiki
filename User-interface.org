@@ -8,7 +8,7 @@
 
    - *It's static.* Since we aim at dynamic development (the way
      Clojure allows) we want the ability to dynamically modify every
-     part of our application, and native UI tools stand in the way for
+     part of our application, and native UI tools stand in the way of
      that.
    - *XML.* Enough said.
    - *Different language.* Like if the previous point wasn't bad
