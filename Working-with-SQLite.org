@@ -145,7 +145,7 @@
 #+end_src
 
     If you want to get all the data in EDN form, you can use =query-seq= which
-    after retrieving the cursor consumes it and puts data on the lazy syntax.
+    after retrieving the cursor consumes it and puts data on the lazy sequence.
     =query-seq= has the same syntax as =db-query=.
 
 #+begin_src clojure
