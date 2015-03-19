@@ -50,6 +50,8 @@
     and returns a View object which you can call =set-content-view!=
     on or use like any ordinary View object.
 
+/Note: you don't have to call `make-ui` manually when you pass the UI tree to `set-content-view!` or in adapter's functions./
+
     For example:
 
 #+begin_src clojure
