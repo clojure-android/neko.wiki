@@ -211,8 +211,9 @@
 *** Executing batch operations
 
     In case you have to perform a large quantity of INSERT or UPDATE statements,
-    it will happen quicker if group them into a single transaction. =transact=
-    macro takes a database and the code to be executed in transaction bounds.
+    it will happen quicker if you group them into a single transaction.
+    =transact= macro takes a database and the code to be executed in transaction
+    bounds.
 
 #+BEGIN_SRC clojure
 (db/transact db
