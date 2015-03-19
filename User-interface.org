@@ -41,14 +41,14 @@
 
 *** Basics
 
-    The main building block of `neko.ui` is a UI tree. It is a vector that has
+    The main building block of =neko.ui= is a UI tree. It is a vector that has
     the following syntax:
 
     : [element-type attributes-map & inside-elements]
 
-    `inside-elements` are the same vectors, hence the whole thing is a tree. You
-    can pass such UI tree to `set-content-view!`, use in adapters, or on the
-    lowest level pass it to `neko.ui/make-ui` which will return a View object
+    =inside-elements= are the same vectors, hence the whole thing is a tree. You
+    can pass such UI tree to =set-content-view!=, use in adapters, or on the
+    lowest level pass it to =neko.ui/make-ui= which will return a View object
     constructed from this UI tree.
 
     For example:
