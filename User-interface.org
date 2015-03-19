@@ -41,24 +41,27 @@
 
 *** Basics
 
-    Your main tool for creating user interfaces is =make-ui= function.
-    It takes one argument - the UI tree, which in turn is a vector
-    that has the following syntax:
+    The main building block of `neko.ui` is a UI tree. It is a vector that has
+    the following syntax:
 
     : [element-type attributes-map & inside-elements]
 
-    and returns a View object which you can call =set-content-view!=
-    on or use like any ordinary View object.
-
-/Note: you don't have to call `make-ui` manually when you pass the UI tree to `set-content-view!` or in adapter's functions./
+    `inside-elements` are the same vectors, hence the whole thing is a tree. You
+    can pass such UI tree to `set-content-view!`, use in adapters, or on the
+    lowest level pass it to `neko.ui/make-ui` which will return a View object
+    constructed from this UI tree.
 
     For example:
 
 #+begin_src clojure
-(make-ui [:linear-layout {:orientation :vertical}
-          [:edit-text {:hint "Put your name here"}]
-          [:button {:text "Submit"
-                     :on-click (fn [_] (submit-name))}]])
+;; `this` is our Activity object
+(set-content-view! this [:linear-layout {:orientation :vertical}
+                         [:edit-text {:id ::name-et
+                                      :hint "Put your name here"}]
+                         [:button {:text "Submit"
+                                   :on-click (fn [_]
+                                               (let [name-et (find-view this ::name-et)]
+                                                 (submit-name (.getText name-et))))}]])
 #+end_src
 
     Let's examine in detail every part of this example.
