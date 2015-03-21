@@ -777,9 +777,9 @@
 (defn get-my-cursor [options]
   (neko.data.sqlite/query ... options ...))
 
-(defn make-adapter [activity-context]
+(defn make-adapter [activity]
   (neko.ui.adapters/cursor-adapter
-   activity-context
+   activity
    (fn [_] [:linear-layout {}
             [:text-view {:id ::caption-tv}]])
    (fn [view _ data]
@@ -793,5 +793,5 @@
 
 ;; Somewhere in a place you want to update ListView
 (let [^ListView lv (find-view activity-context ::my-lv)]
-   (neko.ui.adapters/update-cursor (.getAdapter lv))) ;; So we call update-cursor with 1 argument
+  (neko.ui.adapters/update-cursor (.getAdapter lv))) ;; So we call update-cursor with 1 argument
 #+END_SRC
