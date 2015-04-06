@@ -48,4 +48,5 @@ calling Log's methods via interop is also perfectly fine.
    use this single dependency in all of your profiles. When built for Android
    =tools.logging= uses Log class to print out statements, so it is the same as
    calling =neko.log= or using interop --- but now you can use the same logging
-   tool across your whole multi-platform application.
+   tool across your whole multi-platform application. Learn how to use
+   =tools.logging= by visiting its [[https://github.com/clojure/tools.logging/][Github repository]].
