@@ -1,6 +1,7 @@
 Welcome to the Neko wiki! The following pages contain the documentation on neko internals and how to use them properly.
 
-- [[https://github.com/clojure-android/neko/wiki/Namespaces][Namespaces]] - the list of all namespaces and most of the useful functions in them.
-- [[https://github.com/clojure-android/neko/wiki/User-interface][User interface]] - a detailed guide to creating UI with neko.
-- [[https://github.com/clojure-android/neko/wiki/Action-bar][Action bar]] - instructions on how to modify Android action bar.
-- [[https://github.com/clojure-android/neko/wiki/Working-with-SQLite][Working with SQLite]] - a reference documentation on neko.data.sqlite namespace.
+- [[https://github.com/clojure-android/neko/wiki/Namespaces][Namespaces]] --- the list of all namespaces and most of the useful functions in them.
+- [[https://github.com/clojure-android/neko/wiki/User-interface][User interface]] --- a detailed guide to creating UI with neko.
+- [[https://github.com/clojure-android/neko/wiki/Action-bar][Action bar]] --- instructions on how to modify Android action bar.
+- [[https://github.com/clojure-android/neko/wiki/Working-with-SQLite][Working with SQLite]] --- a reference documentation on neko.data.sqlite namespace.
+- [[https://github.com/clojure-android/neko/wiki/Logging][Logging]] --- methods of logging your app behavior on Android and beyond.
