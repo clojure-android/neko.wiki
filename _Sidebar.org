@@ -45,5 +45,5 @@
 
 *Logging*
 
-- [[https://github.com/clojure-android/neko/wiki/Logging#nekolog][Logging]]
+- [[https://github.com/clojure-android/neko/wiki/Logging#nekolog][neko.log]]
 - [[https://github.com/clojure-android/neko/wiki/Logging#clojuretoolslogging][clojure.tools.logging]] 
