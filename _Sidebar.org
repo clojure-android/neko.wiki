@@ -42,3 +42,8 @@
   + [[https://github.com/clojure-android/neko/wiki/Working-with-SQLite#wiki-insert-data][INSERT]]
   + [[https://github.com/clojure-android/neko/wiki/Working-with-SQLite#wiki-update-data][UPDATE]]
   + [[https://github.com/clojure-android/neko/wiki/Working-with-SQLite#wiki-retrieve-data][SELECT]]
+
+*Logging*
+
+- [[https://github.com/clojure-android/neko/wiki/Logging#nekolog][Logging]]
+- [[https://github.com/clojure-android/neko/wiki/Logging#clojuretoolslogging][clojure.tools.logging]] 

@@ -2,7 +2,7 @@ Android has an embedded logging facility, in the form of [[http://developer.andr
 If for whatever reason you don't want to use the approaches listed below,
 calling Log's methods via interop is also perfectly fine.
 
-** neko.log
+** [[http://clojure-android.github.com/neko/#neko.log][neko.log]]
 
    This namespace is a small wrapper around Log class. It contains five macros
    you can use:
@@ -33,19 +33,19 @@ calling Log's methods via interop is also perfectly fine.
    to do so, you have to specify [[https://github.com/clojure-android/lein-droid/wiki/project.clj-options#wiki-ignore-log-priority][:ignore-log-priority]] option in your
    =project.clj=.
 
-** clojure.tools.logging
+** [[https://github.com/clojure/tools.logging/][clojure.tools.logging]]
 
    If you are developing a cross-platform application, you may want to use a
    unified logging solution that will work on both Android and JVM.
    =clojure.tools.logging= exists exactly for this purpose, it is a facade that
    delegates the actual logging to the implementation present on the classpath.
-   Original tools.logging doesn't work on Android out of the box, but our
-   Clojars group contains a patched Skummet-compatible version:
+   Original =tools.logging= doesn't work on Android out of the box, but our
+   Clojars group contains a patched version (also supports Skummet):
 
    [[http://clojars.org/org.clojure-android/tools.logging][http://clojars.org/org.clojure-android/tools.logging/latest-version.svg]]
 
    This version is compatible with both Android and other platforms, so you can
-   use this single dependency across all your profiles. When built for Android
+   use this single dependency in all of your profiles. When built for Android
    =tools.logging= uses Log class to print out statements, so it is the same as
-   calling =neko.log= or using interop --- but now you can use a single logging
+   calling =neko.log= or using interop --- but now you can use the same logging
    tool across your whole multi-platform application.
