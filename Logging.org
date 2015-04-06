@@ -36,7 +36,7 @@ calling Log's methods via interop is also perfectly fine.
 ** [[https://github.com/clojure/tools.logging/][clojure.tools.logging]]
 
    If you are developing a cross-platform application, you may want to use a
-   unified logging solution that will work on both Android and JVM.
+   unified logging solution that will work on both all platforms at once.
    =clojure.tools.logging= exists exactly for this purpose, it is a facade that
    delegates the actual logging to the implementation present on the classpath.
    Original =tools.logging= doesn't work on Android out of the box, but our
