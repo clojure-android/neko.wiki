@@ -383,34 +383,8 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.log][neko.log]]
 
-   Contains logging utilities. You can use the following macros
-   directly from this namespace:
-
-   - =d= - debug
-   - =e= - error
-   - =i= - info
-   - =v= - verbose
-   - =w= - warning
-
-   Each logging macro takes variable number of arguments which it
-   concatenates. You can also provide optional keyword arguments -
-   =:exception= and =:tag=. The former, when followed by Exception
-   object, will print its stacktrace. The latter allows you to set the
-   custom tag for the log message (by default the current namespace is
-   used as a tag). Examples:
-
-#+BEGIN_SRC clojure
-(require '[neko.log :as log])
-
-(neko.log/d "Some log string" {:foo 1, :bar 2})
-(neko.log/i "Logging to custom tag" [1 2 3] :tag "custom")
-(neko.log/e "Something went wrong" [1 2 3] :exception ex)
-#+END_SRC
-
-   You can also omit certain log types from being executed (for
-   example, to drop all debug logs from your release build). In order
-   to do so, you have to specify [[https://github.com/clojure-android/lein-droid/wiki/project.clj-options#wiki-ignore-log-priority][:ignore-log-priority]] option in your
-   =project.clj=.
+   Contains logging macros that wrap =android.util.Log=. For detailed
+   information see [[https://github.com/clojure-android/neko/wiki/Logging#nekolog][Logging]] page.
 
 ** [[http://clojure-android.github.com/neko/#neko.notify][neko.notify]]
 

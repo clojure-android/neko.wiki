@@ -1,0 +1,51 @@
+Android has an embedded logging facility, in the form of [[http://developer.android.com/reference/android/util/Log.html][android.util.Log]] class.
+If for whatever reason you don't want to use the approaches listed below,
+calling Log's methods via interop is also perfectly fine.
+
+** neko.log
+
+   This namespace is a small wrapper around Log class. It contains five macros
+   you can use:
+
+   - =d= - debug
+   - =e= - error
+   - =i= - info
+   - =v= - verbose
+   - =w= - warning
+
+   Each logging macro takes variable number of arguments which it
+   concatenates. You can also provide optional keyword arguments -
+   =:exception= and =:tag=. The former, when followed by Exception
+   object, will print its stacktrace. The latter allows you to set the
+   custom tag for the log message (by default the current namespace is
+   used as a tag). Examples:
+
+#+BEGIN_SRC clojure
+(require '[neko.log :as log])
+
+(log/d "Some log string" {:foo 1, :bar 2})
+(log/i "Logging to custom tag" [1 2 3] :tag "custom")
+(log/e "Something went wrong" [1 2 3] :exception ex)
+#+END_SRC
+
+   You can also omit certain log types from being executed (for
+   example, to drop all debug logs from your release build). In order
+   to do so, you have to specify [[https://github.com/clojure-android/lein-droid/wiki/project.clj-options#wiki-ignore-log-priority][:ignore-log-priority]] option in your
+   =project.clj=.
+
+** clojure.tools.logging
+
+   If you are developing a cross-platform application, you may want to use a
+   unified logging solution that will work on both Android and JVM.
+   =clojure.tools.logging= exists exactly for this purpose, it is a facade that
+   delegates the actual logging to the implementation present on the classpath.
+   Original tools.logging doesn't work on Android out of the box, but our
+   Clojars group contains a patched Skummet-compatible version:
+
+   [[http://clojars.org/org.clojure-android/tools.logging][http://clojars.org/org.clojure-android/tools.logging/latest-version.svg]]
+
+   This version is compatible with both Android and other platforms, so you can
+   use this single dependency across all your profiles. When built for Android
+   =tools.logging= uses Log class to print out statements, so it is the same as
+   calling =neko.log= or using interop --- but now you can use a single logging
+   tool across your whole multi-platform application.
