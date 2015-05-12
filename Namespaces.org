@@ -684,7 +684,7 @@
 
 (defn make-adapter []
   (ref-adapter
-   (fn [_] [:linear-layout {}
+   (fn [_] [:linear-layout {:id-holder true}
            [:text-view {:id ::caption-tv}])
    (fn [position view _ data]
      (let [tv (find-view view ::caption-tv)]
@@ -754,7 +754,7 @@
 (defn make-adapter [activity]
   (neko.ui.adapters/cursor-adapter
    activity
-   (fn [_] [:linear-layout {}
+   (fn [_] [:linear-layout {:id-holder true}
             [:text-view {:id ::caption-tv}]])
    (fn [view _ data]
      (let [tv (find-view view ::caption-tv)]
