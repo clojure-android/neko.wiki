@@ -685,7 +685,7 @@
 (defn make-adapter []
   (ref-adapter
    (fn [_] [:linear-layout {:id-holder true}
-           [:text-view {:id ::caption-tv}])
+            [:text-view {:id ::caption-tv}]])
    (fn [position view _ data]
      (let [tv (find-view view ::caption-tv)]
        (config tv :text (str position ". " ))))
