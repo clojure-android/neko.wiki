@@ -48,12 +48,12 @@
 ** Get database
 
    Now that you have a schema you can create a database from it. But first you
-   need to make a helper. Calling =(create-helper context schema)= gives you an
-   object that can be used to access the database. Most of the time it is
-   necessary to make the helper a singleton, because accessing the database
-   object obtained from multiple helpers can lead to race conditions. Inside the
-   helper creates tables if they don't exist yet and recreates them if schema's
-   and current database's versions mismatch.
+   need to make a helper. Calling =(create-helper schema)= or =(create-helper
+   context schema)= gives you an object that can be used to access the database.
+   Most of the time it is necessary to make the helper a singleton, because
+   accessing the database object obtained from multiple helpers can lead to race
+   conditions. Inside the helper creates tables if they don't exist yet and
+   recreates them if schema's and current database's versions mismatch.
 
    =get-database= is a function to get the database. First argument to it is a
    helper, the second is access mode (either =:read= or =:write=, you can just
@@ -75,12 +75,10 @@
 ;; Make a function that returns the same helper instance.
 (def get-db-helper
   (memoize
-    (fn [^Context context]
-      (db/create-helper (.getApplicationContext context)
-                        db-schema))))
+    (fn [] (db/create-helper db-schema))))
 
-;; Somewhere in the application code, `this` is Activity instance
-(db/get-database (get-db-helper this) :write)
+;; Somewhere in the application code.
+(db/get-database (get-db-helper) :write)
 #+end_src
 
 ** SQL operations
