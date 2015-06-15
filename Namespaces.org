@@ -244,19 +244,20 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.dialog.alert][neko.dialog.alert]]
 
-   Contains a builder for AlertDialog. A single function `alert-dialog-builder`
+   Contains a builder for AlertDialog. A single function =alert-dialog-builder=
    takes a map of options, and returns a AlertDialog$Builder object. Example:
 
    ```clojure
    (defactivity ...
      ...
     (onCreateDialog [this id _]
-      (-> (alert-dialog-builder this {:message "Dialog message"
-                                      :cancelable true
-                                      :positive-text "OK"
-                                      :positive-callback (fn [dialog res] ...)
-                                      :negative-text "Cancel"
-                                      :negative-callback (fn [dialog res] ...)})
+      (-> (alert-dialog-builder this
+            {:message "Dialog message"
+             :cancelable true
+             :positive-text "OK"
+             :positive-callback (fn [dialog res] ...)
+             :negative-text "Cancel"
+             :negative-callback (fn [dialog res] ...)})
           .create)))
    ```
 
@@ -302,6 +303,28 @@
 #+END_SRC
 
    For more information on =:id= trait see [[https://github.com/clojure-android/neko/wiki/User-interface#list-of-most-useful-traits][Traits]] section.
+
+** neko.intent
+
+   =intent= is a function for creating Intent objects. Has two arities:
+
+   - takes an action String and an extras map
+   - takes an Activity instance, classname, and an extras map.
+
+   In second arity the classname can be either a Class object, a fully qualified
+   symbol of the class to be resolved, or a symbol starting with =.= (then the
+   application package name will be prepended to it.
+
+   ```clojure
+   (intent a '.MainActivity {:image-id 16})
+   ;; is the same as
+   (intent a 'org.my.package.MainActivity {:image-id 16})
+   ```
+
+   Extras map will be saved into extras of the Intent. =put-extras= function can
+   also be called separately to fill extras of an existing intent object. Extras
+   map supports both string and keyword keys (keywords are converted into
+   strings during =put-extras=, and back during =neko.data/like-map=).
 
 ** neko.listeners
 
