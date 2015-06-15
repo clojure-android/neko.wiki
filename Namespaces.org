@@ -34,7 +34,8 @@
      ...)
 
    (onResume [this]
-     (.superOnResume this)))
+     (.superOnResume this)
+     ...))
 
 #+END_SRC
 
@@ -48,7 +49,7 @@
 
     You must remember to manually call super methods where they are necessary.
     Also keep in mind that some methods have to return boolean values, e.g.
-    `onCreateOptionsMenu` and `onOptionsItemSelected`.
+    =onCreateOptionsMenu= and =onOptionsItemSelected=.
 
     Another option you can use is =:features=. Followed by a vector of keywords,
     it will call =(request-window-features!)= on it as the first thing in
@@ -112,17 +113,10 @@
                   [:button {:text "Button"}]])
 #+end_src
 
-** [[http://clojure-android.github.com/neko/#neko.compilation][neko.compilation]]
-
-   Functions in this namespace are responsible for instantiating the
-   dynamic compilation. Unless you are not satisfied with neko's
-   default behavior with regard to dynamic compilation, you won't
-   probably need to use this namespace.
-
 ** [[http://clojure-android.github.com/neko/#neko.context][neko.context]]
 
    You can always access the application instance (root context of the
-   application) in `neko.App/instance` field.
+   application) in =neko.App/instance= field.
 
 *** Getting system services
 
@@ -162,7 +156,7 @@
 *** defpreferences
 
     The most convenient way to work with SharedPreferences is via
-    `defpreferences` macro. It defines an atom with a hashmap, and binds the
+    =defpreferences= macro. It defines an atom with a hashmap, and binds the
     named SharedPreferences object to it. The atom is watched, so whenever you
     make changes to it, the underlying SP is updated automatically. In other
     words, you get an atom with persistent state across application restarts.
@@ -453,8 +447,8 @@
 
 *** Getting resource in runtime
 
-    `get-string` and `get-drawable` function return actual String and Drawable
-    objects given a resources ID. If `get-string` is provided with two or more
+    =get-string= and =get-drawable= function return actual String and Drawable
+    objects given a resources ID. If =get-string= is provided with two or more
     arguments, it treats the first argument as a format, and the rest arguments
     as substitutions.
 
@@ -578,8 +572,8 @@
 
 *** Utilities
 
-    `get-screen-orientation` returns a keyword for the current orientation of
-    the device. Can return `:portrait`, `:landscape`, `:square`, or `:undefined`
+    =get-screen-orientation= returns a keyword for the current orientation of
+    the device. Can return =:portrait=, =:landscape=, =:square=, or =:undefined=
     (rare case which means something is wrong).
 
 ** [[http://clojure-android.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
