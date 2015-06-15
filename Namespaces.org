@@ -2,13 +2,11 @@
   describing most of the possible usages for each of them. To inspect
   all functions and their documentation see the Marginalia docs.
 
-  /NOTE: This document assumes the reader to be already proficient/
-  /with the Android platform. Neko doesn't try to completely hide the/
-  /Java side of the Android, neither it tries to replace the key/
-  /Android concepts. So even if you want to develop for Android in/
-  /Clojure, you still need to study how it is developed in Java./
-  /Fortunately there are lots of educational materials to get you/
-  /started./
+  /NOTE: This document assumes the reader to already have some knowledge of the/
+  /Android platform. Neko doesn't try to completely hide the Java side of/
+  /Android, neither it tries to replace the key Android concepts. If you start/
+  /learning Android through Clojure, it is a good idea to grab a regular/
+  /Java/Android book to accompany you./
 
 ** neko.action-bar
 
@@ -296,19 +294,6 @@
 #+END_SRC
 
    For more information on =:id= trait see [[https://github.com/clojure-android/neko/wiki/User-interface#list-of-most-useful-traits][Traits]] section.
-
-** [[http://clojure-android.github.com/neko/#neko.init][neko.init]]
-
-   Contains functions for neko initialization and setting runtime
-   flags. Functions in this namespace are responsible for Neko
-   initialization and starting the nREPL server, and depend on the
-   build type of the project (debug or release). The only useful thing
-   for you here is =init= which takes application context and some
-   optional arguments. This function already gets called in the
-   =SplashActivity.java= (if you created the project
-   with *lein-droid*) and by every activity created using
-   =defactivity=. Otherwise you have to call this function manually to
-   ensure Neko is initialized in a proper way.
 
 ** neko.listeners
 
