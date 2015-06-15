@@ -21,32 +21,40 @@
 
 *** Defining an activity
 
-    Since defining a new activity requires to inherit the Activity
-    class, =defactivity= macro simplifies this work. As well as
-    =defapplication= this macro takes optional arguments to specify
-    different activity events. For example:
+    Since defining a new activity requires to inherit the Activity class,
+    =defactivity= macro simplifies this work. This macro first takes optional
+    arguments in key-value format, and then a list of different activity event
+    handlers. For example:
 
 #+BEGIN_SRC clojure
  (defactivity your.package.name.MainActivity
-   :on-create (fn [this savedInstanceState]
-                ...))
+   :key :main
+   :features [:no-title]
+
+   (onCreate [this bundle]
+     (.superOnCreate this bundle)
+     ...)
+
+   (onResume [this]
+     (.superOnResume this)))
+
 #+END_SRC
 
-    Other event handlers that you can define in the macro:
-    - on-create-options-menu
-    - on-options-item-selected
-    - on-activity-result
-    - on-new-intent
-    - on-start
-    - on-restart
-    - on-resume
-    - on-pause
-    - on-stop
-    - on-destroy
+    Any methods that override android.app.Activity methods, or implement any
+    interfaces you provide, can be specified here. Examples include:
+    - onCreateOptionsMenu
+    - onStart
+    - onStop
+    - onActivityResult
+    - etc.
+
+    You must remember to manually call super methods where they are necessary.
+    Also keep in mind that some methods have to return boolean values, e.g.
+    `onCreateOptionsMenu` and `onOptionsItemSelected`.
 
     Another option you can use is =:features=. Followed by a vector of keywords,
     it will call =(request-window-features!)= on it as the first thing in
-    =:on-create=.
+    =:onCreate=.
 
     You can also use special =:key= option to assign a unique keyword to
     activity. The activity can be later retrieved by that keyword via
@@ -72,18 +80,6 @@
     release build use the activity instance provided as first argument to
     methods (=this=) and properly pass it to your functions that operate on the
     Activity.
-
-    You can also specify event handlers for your activity like for any
-    gen-classed class. =defactivity= macro sets the default prefix to
-    be *ActivityName-*.
-
-#+begin_src clojure
-(defactivity your.package.name.FooActivity
-  ...)
-
-(defn FooActivity-onResume [this]
-  ...)
-    #+end_src
 
 *** Other useful functions
 
@@ -127,14 +123,12 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.context][neko.context]]
 
-   This namespace used to host a var that stored application instance. Because
-   it was quite unreliable, now this behavior is deprecated and should not be
-   used. You can always get the application context from activity context by
-   calling =(.getApplicationContext this)=. During development, you can get
-   access to activity context via =neko.debug/*a= macro.
+   You can always access the application instance (root context of the
+   application) in `neko.App/instance` field.
 
 *** Getting system services
 
+    : (get-service :alarm) ;; or
     : (get-service context :alarm)
 
     is the same as calling:
@@ -143,19 +137,18 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.data][neko.data]]
 
-   Provides functions to save and restore the application data
-   (Bundle, SharedPreferences) and transfer data across applications
-   (Intent).
+   Provides functions to read data from Bundles, SharedPreferences and Intents.
 
-*** Extracting data from classes like from maps
+*** Extracting data from objects classes like from maps
 
     =like-map= function when called instance of the above-mentioned
     classes returns a thin wrapper around it that allows treating the
     object like a map (in destructuring, for example).
 
     : (defactivity ...
-    :   :on-create (fn [this bundle])
-    :                (let [{:keys [sharks-count lazers?]} (like-map bundle)] ...))
+    :   (onCreate [this bundle])
+    :     ...
+    :     (let [{:keys [sharks-count lazers?]} (like-map bundle)] ...))
 
     Note that you can use either strings or keywords to extract
     values. So =(get (like-map bundle) :foo)= is equal to =(get
@@ -166,35 +159,54 @@
     another activity, you have to use the original instance and not
     the wrapped one./
 
-*** Working with SharedPreferences
+** neko.data.shared-prefs
 
-    First of all, =get-shared-preferences= function returns a
-    SharedPreferences object for the given name and access mode.
-    Available modes: =:private=, =:world-readable= and
-    =:world-writeable=.
+*** defpreferences
+
+    The most convenient way to work with SharedPreferences is via
+    `defpreferences` macro. It defines an atom with a hashmap, and binds the
+    named SharedPreferences object to it. The atom is watched, so whenever you
+    make changes to it, the underlying SP is updated automatically. In other
+    words, you get an atom with persistent state across application restarts.
+
+    ```clojure
+    (defpreferences prefs "my_sp_file")
+
+    (swap! prefs assoc :user "dummy")
+
+    ;; Later, application is restarted
+
+    (:user @prefs)
+    ;=> "dummy"
+    ```
+
+    Keep in mind that because SharedPreferences is limited in what it can keep
+    (primitives and Strings), the same applies to the atom. Putting invalid
+    data into the atom will lead to errors and inconsistencies. For keys you
+    must use only Clojure keywords or Strings.
+
+    Be aware not to use a wrapped SharedPreferences file explicitly to avoid
+    inconsistencies.
+
+*** Low-level functions
+
+    =get-shared-preferences= function returns a SharedPreferences object for the
+    given name and access mode. Available modes: =:private=, =:world-readable=
+    and =:world-writeable=.
 
     : (def prefs (get-shared-preferences "my_preferences" :private))
 
-    Then you can extract primitive values from the retrieved object by
-    wrapping it with =like-map=.
+    Then you can extract primitive values from the retrieved object by wrapping
+    it with =like-map=.
 
-    To store a value inside the SharedPreferences object =assoc!=
-    function is used. It takes a SharedPreferences.Editor object, a
-    key and a value. The key could be either a string or a keyword.
-
-    The number of types SharedPreferences support is very limiting.
-    But since it includes String you can serialize and save any Clojure
-    structure in it (as long as this structure can be parsed by the
-    reader). Here's the example of storing an integer value and a vector:
+    To store a value inside the SharedPreferences object =put= function is used.
+    It takes a SharedPreferences.Editor object, a key and a value. The key
+    could be either a string or a keyword.
 
     : (-> (.edit prefs)
-    :     (assoc! :sharks-count 5)
-    :     (assoc-arbitrary! :shark-weights [300 350 330 320 250])
+    :     (put :sharks-count 5)
+    :     (put :sharks-hungry false)
     :     .commit)
-
-    To get a complex value out use =get-arbitrary= function:
-
-    : (get-arbitrary (like-map prefs) :shark-weights)
 
 ** [[http://clojure-android.github.com/neko/#neko.data.sqlite][neko.data.sqlite]]
 
@@ -456,14 +468,15 @@
 
 *** Getting resource in runtime
 
-    Sometimes you might want to defer resource resolution until runtime. For
-    this you can use =get-resource= function, that takes context instance,
-    resource type keyword and resource name keyword. Resource name keyword can
-    be ns-qualified, which will work like specifying package name for the
-    resource.
+    `get-string` and `get-drawable` function return actual String and Drawable
+    objects given a resources ID. If `get-string` is provided with two or more
+    arguments, it treats the first argument as a format, and the rest arguments
+    as substitutions.
 
-    : (get-resource :string :app_name) => returns org.my.app.R$string/app_name
-    : (get-resource :drawable :android/ic_menu_add) => returns android.R$drawable/ic_menu_add
+    ```clojure
+    (get-string R$string/app_name) ;=> returns the application name
+    (get-drawable R$drawable/ic_launcher) ;=> returns the application icon
+    ```
 
 ** [[http://clojure-android.github.com/neko/#neko.threading][neko.threading]]
 
@@ -577,6 +590,12 @@
         :text "OK"
         :on-click (fn [_] (execute-operation)))
 #+end_src
+
+*** Utilities
+
+    `get-screen-orientation` returns a keyword for the current orientation of
+    the device. Can return `:portrait`, `:landscape`, `:square`, or `:undefined`
+    (rare case which means something is wrong).
 
 ** [[http://clojure-android.github.com/neko/#neko.ui.mapping][neko.ui.mapping]]
 
@@ -706,13 +725,12 @@
 ;; ListView automatically appended another item: 5. echo
 #+end_src
 
-    Please keep in mind, that if you want to manually create a View
-    instance in create-fn (rather than return a UI tree), you have to
-    call =make-ui-element= with additional parameters instead of
-    =make-ui=. This is important because ListView expects special kind
-    of LayoutParams to be set for the widget. =make-ui-element= takes
-    three obligatory arguments - a context (either an application
-    context or Activity context), UI tree and the options map.
+    Please keep in mind, that if you want to manually create a View instance in
+    create-fn (rather than return a UI tree), you have to call =make-ui-element=
+    with additional parameters instead of =make-ui=. This is important because
+    ListView expects special kind of LayoutParams to be set for the widget.
+    =make-ui-element= takes three obligatory arguments - an Activity context, UI
+    tree and the options map.
 
 #+begin_src clojure
 (defn make-adapter [activity]
@@ -732,7 +750,7 @@
 
     It takes the following arguments:
 
-    - =context= --- activity Context instance
+    - =context= --- Activity instance
     - =create-view-fn= --- function of context that either returns an UI tree or
       a new View instance that acts as single ListView item
     - =update-view-fn= --- function that takes three arguments: View to be
