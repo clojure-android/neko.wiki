@@ -244,7 +244,21 @@
 
 ** [[http://clojure-android.github.com/neko/#neko.dialog.alert][neko.dialog.alert]]
 
-   TODO: this namespace will be changed.
+   Contains a builder for AlertDialog. A single function `alert-dialog-builder`
+   takes a map of options, and returns a AlertDialog$Builder object. Example:
+
+   ```clojure
+   (defactivity ...
+     ...
+    (onCreateDialog [this id _]
+      (-> (alert-dialog-builder this {:message "Dialog message"
+                                      :cancelable true
+                                      :positive-text "OK"
+                                      :positive-callback (fn [dialog res] ...)
+                                      :negative-text "Cancel"
+                                      :negative-callback (fn [dialog res] ...)})
+          .create)))
+   ```
 
 ** [[http://clojure-android.github.com/neko/#neko.find-view][neko.find-view]]
 
