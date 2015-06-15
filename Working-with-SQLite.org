@@ -34,7 +34,7 @@
    Example:
 
 #+begin_src clojure
-(def schema
+(def db-schema
   (make-schema
    :name "local.db"
    :version 1
