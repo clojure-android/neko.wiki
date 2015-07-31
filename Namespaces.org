@@ -767,8 +767,8 @@
     It takes the following arguments:
 
     - =context= --- Activity instance
-    - =create-view-fn= --- function of context that either returns an UI tree or
-      a new View instance that acts as single ListView item
+    - =create-view-fn= --- nullary function that either returns an UI tree or
+      a new View instance that acts as single AdapterView item
     - =update-view-fn= --- function that takes three arguments: View to be
       updated, cursor and the already extracted data map for the current item.
       The function should update the View instance with the provided data.
@@ -788,8 +788,8 @@
 (defn make-adapter [activity]
   (neko.ui.adapters/cursor-adapter
    activity
-   (fn [_] [:linear-layout {:id-holder true}
-            [:text-view {:id ::caption-tv}]])
+   (fn [] [:linear-layout {:id-holder true}
+           [:text-view {:id ::caption-tv}]])
    (fn [view _ data]
      (let [tv (find-view view ::caption-tv)]
        (config tv :text (:first-name data))))
