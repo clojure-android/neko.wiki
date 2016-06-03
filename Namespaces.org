@@ -461,11 +461,11 @@
 
 #+begin_src clojure
 (fire :new-mail
-      (notification :icon R$drawable/ic_launcher
-                    :ticker-text "You've got mail"
-                    :content-title "One new message"
-                    :content-text "FROM: foo@bar.com"
-                    :action [:activity "my.package.VIEW_MAIL"]))
+      (notification {:icon R$drawable/ic_launcher
+                     :ticker-text "You've got mail"
+                     :content-title "One new message"
+                     :content-text "FROM: foo@bar.com"
+                     :action [:activity "my.package.VIEW_MAIL"]}))
 
 (cancel :new-mail)
 #+end_src
