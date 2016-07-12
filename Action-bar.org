@@ -11,16 +11,16 @@
 
 #+begin_src clojure
 (defactivity org.test.neko.MainActivity
-  :def a
-  :on-create
-  (fn [this bundle]
+  :key :main
+
+  (onCreate [this bundle]
     ...
     (on-ui
-     (setup-action-bar
-      a {:title "Custom title"
-         :icon android.R$drawable/btn_star_big_on
-         :display-options [:show-home :show-title :home-as-up]
-         :subtitle "Custom subtitle"}))))
+     (setup-action-bar this
+       {:title "Custom title"
+        :icon android.R$drawable/btn_star_big_on
+        :display-options [:show-home :show-title :home-as-up]
+        :subtitle "Custom subtitle"}))))
 #+end_src
 
    And here is how it looks like.
@@ -57,18 +57,18 @@
    FragmentTransaction object.
 
 #+begin_src clojure
-(setup-action-bar
- a {...
-    :navigation-mode :tabs
-    :tabs [
-           [:tab {:text "Alpha"
-                  :tab-listener (tab-listener
-                                 :on-tab-selected (fn [tab ft]
-                                                    (toast a "alpha")))}]
-           [:tab {:text "Beta"
-                  :tab-listener (tab-listener
-                                 :on-tab-selected (fn [tab ft]
-                                                     (toast a "beta")))}]]})
+(setup-action-bar this
+  {...
+   :navigation-mode :tabs
+   :tabs [
+          [:tab {:text "Alpha"
+                 :tab-listener (tab-listener
+                                :on-tab-selected (fn [tab ft]
+                                                   (toast a "alpha")))}]
+          [:tab {:text "Beta"
+                 :tab-listener (tab-listener
+                                :on-tab-selected (fn [tab ft]
+                                                   (toast a "beta")))}]]})
 #+end_src
 
    There is even simpler method if the only thing you want from tabs
@@ -81,11 +81,11 @@
 {...
  :tabs [
         [:tab {:text "Alpha"
-               :tab-listener (simple-fragment
+               :tab-listener (simple-fragment this
                               [:text-view {:text "Default text"
                                            :text-size [30 :dp]}])}]
         [:tab {:text "Beta"
-               :tab-listener (simple-fragment
+               :tab-listener (simple-fragment this
                               [:linear-layout {:orientation :vertical}
                                [:button {:text "Default button"}]])}]]}
 #+end_src
