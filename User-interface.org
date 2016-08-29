@@ -70,7 +70,7 @@
     element type has its respective class name, attributes it can
     contain, default attribute values and other parameters. You can
     see a list of all available elements by calling
-    =(neko.doc/describe)=. Also you can expect each element separately
+    =(neko.doc/describe)=. Also you can inspect each element separately
     by providing an element type to =describe=.
 
     The second value in UI tree is an attribute map. It consists of
