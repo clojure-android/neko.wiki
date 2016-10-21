@@ -142,8 +142,8 @@
     :     ...
     :     (let [{:keys [sharks-count lazers?]} (like-map bundle)] ...))
 
-    Note that you can use either strings or keywords to extract
-    values. So =(get (like-map bundle) :foo)= is equal to =(get
+    Note that you can use only keywords to extract values. 
+    So =(get (like-map bundle) :foo)= is equal to =(get
     (like-map bundle) "foo")=.
 
     /Warning: an instance wrapped with =like-map= cannot be used as an
